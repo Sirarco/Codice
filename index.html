@@ -3,609 +3,1353 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chronos V4 - SaaS Narrativo</title>
-    
-    <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#4f46e5">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Chronos">
-    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/192/2082/2082856.png">
-    
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
-    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
-    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
-    
+    <title>Fajita Party Kanban 🌮✨</title>
+    <!-- Google Fonts: Fredoka (festiva y redondeada) & Plus Jakarta Sans (limpia y moderna) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Canvas Confetti para explosiones festivas -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        crema: '#FFFBF2',
+                        palta: '#58CC02',
+                        paltaDark: '#46A302',
+                        salsa: '#FF4B4B',
+                        salsaDark: '#D93838',
+                        mango: '#FFB800',
+                        mangoDark: '#E5A500',
+                        tinta: '#1E1B18',
+                        morado: '#A855F7',
+                        turquesa: '#06B6D4'
+                    },
+                    boxShadow: {
+                        'brutal': '4px 4px 0px 0px #1E1B18',
+                        'brutal-sm': '2px 2px 0px 0px #1E1B18',
+                        'brutal-lg': '8px 8px 0px 0px #1E1B18',
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
-        /* --- ESTILOS V3.5 (MODERN SAAS - ÍNDIGO & CORAL) --- */
-        :root { 
-            --bg-color: #f8fafc; 
-            --surface: #ffffff;
-            --primary: #4f46e5; 
-            --primary-hover: #4338ca;
-            --accent: #f43f5e; 
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-            --radius: 16px; 
-            --tag-personaje: #dbeafe; --tag-lugar: #dcfce7; --tag-trama: #f3e8ff; --tag-epoca: #ffedd5; 
+        body {
+            background-color: #FFFBF2;
+            background-image: 
+                radial-gradient(#FFB80033 2px, transparent 2px),
+                radial-gradient(#58CC0222 2px, #FFFBF2 2px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            color: #1E1B18;
+            overflow-x: hidden;
+            user-select: none;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-main); transition: background-color 0.3s; }
+        /* Animaciones elásticas y de impacto */
+        @keyframes popIn {
+            0% { transform: scale(0.4) rotate(-6deg); opacity: 0; }
+            70% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
 
-        /* HEADER & NAV */
-        .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; position: sticky; top:0; z-index: 100; box-shadow: var(--shadow-sm);}
-        .nav-brand { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;}
-        .nav-brand h1 { font-family: 'Merriweather', serif; font-weight: 700; font-size: 1.5rem; color: var(--primary); letter-spacing: -0.5px;}
-        .btn-nav { background: transparent; color: var(--text-muted); border: none; padding: 0.6rem 1rem; cursor: pointer; font-weight: 600; font-size: 0.95rem; border-radius: 8px; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);}
-        .btn-nav:hover { background: #f1f5f9; color: var(--primary); transform: translateY(-1px);}
-        .btn-nav.active { background: #e0e7ff; color: var(--primary); }
-        
-        .actions { display: flex; gap: 0.8rem; align-items: center;}
-        .actions input { padding: 0.6rem 1rem; border-radius: 10px; border: 1px solid var(--border); width: 130px; outline: none; transition: all 0.2s; background: #f8fafc;}
-        .actions input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);}
-        .actions button { padding: 0.6rem 1.2rem; cursor: pointer; background: var(--surface); color: var(--text-main); border: 1px solid var(--border); border-radius: 10px; font-weight: 600; box-shadow: var(--shadow-sm); transition: all 0.2s;}
-        .actions button:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow-md);}
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(3deg); }
+        }
 
-        .container { padding: 2rem; max-width: 1400px; margin: 0 auto; transition: all 0.3s ease;}
-        .view { display: none; }
-        .view.active { display: block; animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        @keyframes slideUpFade { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounceOutPop {
+            0% { transform: scale(1); opacity: 1; }
+            40% { transform: scale(1.14) rotate(-4deg); opacity: 0.9; }
+            100% { transform: scale(0.3) translateY(-14px); opacity: 0; }
+        }
 
-        /* BOTONES GLOBALES */
-        .btn-primary { background: var(--primary); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.2s; box-shadow: var(--shadow-md);}
-        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
-        .btn-secondary { background: var(--surface); color: var(--text-main); border: 1px solid var(--border); padding: 0.8rem 1.5rem; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.2s; box-shadow: var(--shadow-sm);}
-        .btn-secondary:hover { background: #f1f5f9; border-color: #cbd5e1; transform: translateY(-1px);}
-        .btn-fab { position: fixed; bottom: 2rem; right: 2rem; background: var(--primary); color: white; padding: 1rem 2rem; border-radius: 50px; border: none; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-lg); font-size: 1rem; z-index: 100; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);}
-        .btn-fab:hover { background: var(--primary-hover); transform: scale(1.05) translateY(-5px); }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(88, 204, 2, 0.7); }
+            50% { box-shadow: 0 0 0 8px rgba(88, 204, 2, 0); }
+        }
 
-        /* KANBAN & TARJETAS */
-        .filter-bar { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; padding: 1rem 1.5rem; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow-sm);}
-        .filter-bar span { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-right: 0.5rem;}
-        .filter-badge { padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; border: none; cursor: pointer; color: var(--text-main); opacity: 0.5; transition: all 0.2s; box-shadow: var(--shadow-sm);}
-        .filter-badge.active-filter { opacity: 1; transform: scale(1.05); box-shadow: var(--shadow-md); border: 1px solid rgba(0,0,0,0.05);}
+        .animate-pop-in {
+            animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
 
-        .kanban-board { display: flex; flex-direction: column; gap: 1.5rem; }
-        .kanban-column { background: #f1f5f9; padding: 1.5rem; border-radius: var(--radius); min-height: 200px; flex: 1; border: 1px solid var(--border);}
-        .kanban-column h3 { font-size: 1.1rem; color: var(--text-main); margin-bottom: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;}
-        .kanban-items { min-height: 150px; display: flex; flex-direction: column; gap: 1rem;}
-        
-        .kanban-card { background: var(--surface); padding: 1.5rem; border-radius: 12px; box-shadow: var(--shadow-sm); cursor: grab; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);}
-        .kanban-card:hover { transform: translateY(-4px) scale(1.01); box-shadow: var(--shadow-md); border-color: #cbd5e1;}
-        .kanban-card button { background: #f1f5f9; color: var(--text-main); border: none; cursor: pointer; font-size: 1.2rem; width: 36px; height: 36px; border-radius: 8px; transition: all 0.2s; display: flex; justify-content: center; align-items: center;}
-        .kanban-card button:hover { background: var(--primary); color: white; transform: scale(1.1);}
+        .animate-bounce-out {
+            animation: bounceOutPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            pointer-events: none;
+        }
 
-        /* EDITOR V3.5 */
-        .editor-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; background: var(--surface); padding: 1rem 1.5rem; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow-sm); transition: all 0.3s;}
-        .editor-header input { flex-grow: 1; padding: 0.5rem; font-size: 1.6rem; border: none; outline: none; font-family: 'Merriweather', serif; font-weight: 700; color: var(--text-main); background: transparent;}
-        .editor-header input::placeholder { color: #cbd5e1; }
-        
-        .btn-icon { background: #f1f5f9; border: none; border-radius: 12px; width: 48px; height: 48px; cursor: pointer; font-size: 1.2rem; display: flex; justify-content: center; align-items: center; transition: all 0.2s; box-shadow: var(--shadow-sm);}
-        .btn-icon:hover { background: #e2e8f0; transform: translateY(-2px);}
-        .btn-mic.recording { background: var(--accent); color: white; animation: pulse 1.5s infinite; }
-        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(244, 63, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); } }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
 
-        .editor-workspace { display: flex; flex-direction: column; gap: 1.5rem; transition: all 0.3s;}
-        .editor-main { flex: 3; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow-md); transition: all 0.3s;}
-        
-        #quill-editor { height: 70vh; background: white; border: none; font-size: 1.15rem; transition: all 0.3s;}
-        .ql-editor { font-family: 'Merriweather', serif; line-height: 1.9; color: #334155; padding: 3rem 4rem;}
-        .ql-toolbar.ql-snow { border: none; border-bottom: 1px solid var(--border); background: #f8fafc; padding: 1rem;}
+        .live-dot {
+            animation: pulseGlow 2s infinite;
+        }
 
-        .editor-sidebar { flex: 1; background: var(--surface); padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--border); max-height: 70vh; overflow-y: auto; box-shadow: var(--shadow-sm); transition: all 0.3s;}
-        .sidebar-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
-        .side-tab { flex:1; background:none; border:none; padding:0.8rem; cursor:pointer; font-weight:600; color:var(--text-muted); border-bottom: 3px solid transparent; transition: all 0.2s;}
-        .side-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
-        .side-tab:hover:not(.active) { color: var(--text-main); background: #f8fafc;}
+        /* Estilos de tarjetas arrastrables (Tags) */
+        .ingredient-tag {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+            touch-action: none;
+        }
 
-        /* AUTOCOMPLETE */
-        .autocomplete-wrapper { position: relative; width: 100%; margin-bottom: 1.5rem; }
-        .autocomplete-input { width: 100%; padding: 0.8rem 1.2rem; border-radius: 10px; border: 1px solid var(--border); font-size: 0.95rem; outline: none; transition: all 0.2s; background: #f8fafc; font-weight: 500;}
-        .autocomplete-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
-        .autocomplete-list { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid var(--border); border-radius: 10px; margin-top: 0.5rem; max-height: 250px; overflow-y: auto; box-shadow: var(--shadow-lg); z-index: 50; display: none; }
-        .autocomplete-item { padding: 0.8rem 1.2rem; cursor: pointer; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; transition: background 0.1s;}
-        .autocomplete-item:hover { background: #f1f5f9; }
-        .tag-badge-small { font-size: 0.7rem; padding: 0.3rem 0.6rem; border-radius: 12px; color: #1e293b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;}
+        .ingredient-tag:hover {
+            transform: translateY(-3px) rotate(-1.5deg) scale(1.03);
+            box-shadow: 6px 6px 0px 0px #1E1B18;
+        }
 
-        .tags-container { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-        .tag-badge { padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.6rem; font-weight: 600; color: #1e293b; box-shadow: var(--shadow-sm); animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);}
-        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-        .tag-badge button { background: rgba(0,0,0,0.05); border: none; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 0.9rem; transition: background 0.2s;}
-        .tag-badge button:hover { background: rgba(0,0,0,0.15); }
-        
-        .bg-personaje { background-color: var(--tag-personaje); } .bg-lugar { background-color: var(--tag-lugar); } .bg-trama { background-color: var(--tag-trama); } .bg-epoca { background-color: var(--tag-epoca); }
+        .ingredient-tag:active {
+            transform: scale(0.96);
+        }
 
-        /* MODO ZEN */
-        body.zen-mode .topbar, body.zen-mode #vista-kanban, body.zen-mode #vista-worldbuilding, body.zen-mode #vista-lineatiempo, body.zen-mode #vista-indice, body.zen-mode #vista-grafo, body.zen-mode .editor-sidebar, body.zen-mode .editor-header { display: none !important; }
-        body.zen-mode .container { padding: 0; max-width: 100%; margin: 0; }
-        body.zen-mode #vista-editor { display: block; height: 100vh; width: 100vw; background: var(--surface);}
-        body.zen-mode .editor-workspace { gap: 0; }
-        body.zen-mode .editor-main { border-radius: 0; border: none; box-shadow: none; height: 100vh; }
-        body.zen-mode #quill-editor { height: 100vh; padding: 2rem 5%; font-size: 1.25rem;}
-        body.zen-mode .ql-toolbar.ql-snow { border-bottom: 1px solid #f1f5f9; background: white; padding: 0.5rem 5%; display: flex; justify-content: center;}
-        
-        .zen-floating-tools { display: none; position: fixed; bottom: 2rem; right: 2rem; gap: 1rem; z-index: 9999; }
-        body.zen-mode .zen-floating-tools { display: flex; animation: slideUpFade 0.4s ease forwards;}
-        .zen-btn { background: rgba(255,255,255,0.9); backdrop-filter: blur(4px); border: 1px solid var(--border); border-radius: 50px; padding: 1rem; cursor: pointer; font-size: 1.5rem; box-shadow: var(--shadow-lg); transition: all 0.2s;}
-        .zen-btn:hover { transform: scale(1.1); background: white;}
-        .zen-btn.recording { background: var(--accent); color: white; border-color: var(--accent); animation: pulse 1.5s infinite;}
+        .ingredient-tag.dragging {
+            opacity: 0.85;
+            transform: scale(1.08) rotate(5deg) !important;
+            box-shadow: 10px 10px 0px 0px #1E1B18 !important;
+            z-index: 9999;
+            cursor: grabbing;
+        }
 
-        /* WORLDBUILDING */
-        .wb-layout { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1rem; }
-        .wb-sidebar { display: flex; flex-direction: row; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem; }
-        .wb-tab { background: transparent; border: none; padding: 0.8rem 1.2rem; border-radius: 10px; cursor: pointer; white-space: nowrap; font-weight: 600; color: var(--text-muted); transition: all 0.2s;}
-        .wb-tab:hover { background: #f1f5f9; color: var(--text-main);}
-        .wb-tab.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); border: 1px solid var(--border);}
-        
-        .wb-content { flex: 1; background: var(--surface); padding: 2rem; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
-        .wb-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;}
-        
-        .wb-form-card { background: #f8fafc; padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 1rem; }
-        .wb-form-card input, .wb-form-card textarea, .wb-form-card select { padding: 0.8rem 1.2rem; border: 1px solid var(--border); border-radius: 10px; width: 100%; outline:none; transition: all 0.2s; font-size: 0.95rem; background: white;}
-        .wb-form-card input:focus, .wb-form-card textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
-        
-        .wb-list { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; }
-        .wb-list li { display: flex; justify-content: space-between; align-items: center; background: white; padding: 1.2rem; border: 1px solid var(--border); border-radius: 12px; transition: all 0.2s; box-shadow: var(--shadow-sm);}
-        .wb-list li:hover { transform: translateX(5px); border-color: var(--primary); box-shadow: var(--shadow-md);}
-        .wb-list li button { background: #f1f5f9; border: none; cursor: pointer; font-size: 1.2rem; width: 40px; height: 40px; border-radius: 10px; transition: all 0.2s; display: flex; justify-content: center; align-items: center;}
-        .wb-list li button:hover { background: var(--primary); color: white; }
+        /* Zona de soltado activa */
+        .drop-zone {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
 
-        .timeline-container { position: relative; max-width: 800px; margin: 2rem auto; padding: 1rem 0;}
-        .timeline-container::after { content: ''; position: absolute; width: 2px; background-color: var(--border); top: 0; bottom: 0; left: 20px; }
-        .timeline-item { padding: 10px 20px 10px 50px; position: relative; width: 100%; }
-        .timeline-item::after { content: ''; position: absolute; width: 12px; height: 12px; right: auto; background-color: var(--surface); border: 3px solid var(--accent); top: 20px; left: 15px; border-radius: 50%; z-index: 1; }
-        .timeline-content { padding: 1.5rem; background: var(--surface); border-radius: 8px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
-        .timeline-epoch { font-weight: 600; color: var(--accent); display: inline-block; margin-bottom: 0.5rem; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase;}
+        .drop-zone.drag-over {
+            transform: scale(1.02);
+            background-color: #FEF9C3 !important;
+            border-color: #FF4B4B !important;
+            border-style: dashed !important;
+            box-shadow: 8px 8px 0px 0px #FF4B4B;
+        }
 
-        @media (min-width: 768px) {
-            .kanban-board { flex-direction: row; }
-            .editor-workspace { flex-direction: row; }
-            .wb-layout { flex-direction: row; }
-            .wb-sidebar { flex-direction: column; width: 220px; }
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            height: 10px;
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F3EAD8;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E1B18;
+            border-radius: 999px;
+            border: 2px solid #F3EAD8;
+        }
+
+        /* Botón neo-brutalista */
+        .btn-brutal {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+        }
+        .btn-brutal:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px 0px #1E1B18;
+        }
+        .btn-brutal:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px 0px #1E1B18;
         }
     </style>
 </head>
-<body>
-    <header class="topbar">
-        <div class="nav-brand">
-            <h1>Chronos</h1>
-            <button class="btn-nav active" onclick="navegar('vista-kanban', this)">Tablero</button>
-            <button class="btn-nav" onclick="navegar('vista-worldbuilding', this); seleccionarCategoriaWB('Personajes');">Worldbuilding</button>
-            <button class="btn-nav" onclick="navegar('vista-lineatiempo', this); renderizarLineaTiempo();">Línea de Tiempo</button>
-            <button class="btn-nav" onclick="navegar('vista-indice', this); renderizarIndice();">Compilador 📚</button>
-            <button class="btn-nav" onclick="navegar('vista-grafo', this); renderizarGrafo();">Red 🕸️</button>
-        </div>
-        <div class="actions">
-            <input type="password" id="pin-input" placeholder="PIN" value="1234">
-            <button onclick="cargarDatosIniciales()" id="btn-sync">Sincronizar Nube</button>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER PRINCIPAL ==================== -->
+    <header class="sticky top-0 z-30 bg-crema/95 backdrop-blur-md border-b-4 border-tinta px-4 py-3 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Logo y Estado En Vivo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-mango border-3 border-tinta shadow-brutal-sm flex items-center justify-center text-2xl animate-float">
+                        🌮
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-display text-xl sm:text-2xl font-bold leading-none">Fajita Party</h1>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-palta/20 text-paltaDark border-2 border-paltaDark">
+                                <span class="w-2 h-2 rounded-full bg-palta live-dot"></span>
+                                <span id="connectionStatusText">MODO LOCAL</span>
+                            </span>
+                        </div>
+                        <p class="text-xs font-semibold text-tinta/70 hidden sm:block">Elige tu nombre, toca ingredientes para sumarlos o tócalos en tu lista para quitarlos</p>
+                    </div>
+                </div>
+
+                <!-- Barra de Progreso de Completitud de las Fajitas -->
+                <div class="flex-1 max-w-md min-w-[200px] bg-white border-3 border-tinta rounded-2xl px-3.5 py-2 shadow-brutal-sm">
+                    <div class="flex justify-between items-center text-xs font-extrabold mb-1">
+                        <span class="flex items-center gap-1">🔥 Nivel Fajitas Listas</span>
+                        <span id="progressText" class="text-salsa font-display text-sm">0%</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-amber-100 rounded-full border-2 border-tinta overflow-hidden p-0.5">
+                        <div id="progressBar" class="h-full bg-gradient-to-r from-mango via-salsa to-palta rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Controles Rápidos -->
+                <div class="flex items-center gap-2">
+                    <!-- Botón Agregar Amig@ -->
+                    <button 
+                        id="openAddFriendBtn" 
+                        title="Agregar un nuevo amigo o amiga al tablero"
+                        class="px-3 py-2 bg-turquesa/25 hover:bg-turquesa/40 text-tinta font-bold text-xs sm:text-sm border-3 border-tinta rounded-xl shadow-brutal-sm btn-brutal flex items-center gap-1.5 cursor-pointer"
+                    >
+                        <span>➕</span>
+                        <span>Agregar Amig@</span>
+                    </button>
+
+                    <!-- Botón Sonido Mute/Unmute -->
+                    <button 
+                        id="soundToggleBtn" 
+                        title="Activar/Desactivar sonidos"
+                        class="w-10 h-10 bg-white hover:bg-amber-50 border-3 border-tinta rounded-xl shadow-brutal-sm btn-brutal flex items-center justify-center text-lg cursor-pointer"
+                    >
+                        🔊
+                    </button>
+                </div>
+            </div>
+
+            <!-- Selector Directo de Identidad en el Header -->
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t-2 border-dashed border-tinta/15">
+                <span class="font-display font-bold text-xs uppercase tracking-wider text-tinta/75 mr-1">
+                    ¿Quién eres?:
+                </span>
+                <div id="headerUserSelector" class="flex flex-wrap items-center gap-2">
+                    <!-- Píldoras de Marco, Maik, Sami y amigos agregados -->
+                </div>
+            </div>
         </div>
     </header>
 
-    <main class="container">
-        <section id="vista-kanban" class="view active">
-            <div class="filter-bar" id="kanban-filters"><span>Filtros (AND):</span></div>
-            <div class="kanban-board">
-                <div class="kanban-column" id="col-ideas"><h3>💡 Ideas</h3><div class="kanban-items" data-estado="Ideas"></div></div>
-                <div class="kanban-column" id="col-borrador"><h3>📝 Borrador</h3><div class="kanban-items" data-estado="Borrador"></div></div>
-                <div class="kanban-column" id="col-finalizado"><h3>✅ Finalizado</h3><div class="kanban-items" data-estado="Finalizado"></div></div>
-            </div>
-            <button class="btn-fab" onclick="nuevoCapitulo()">+ Nuevo Capítulo</button>
-        </section>
+    <!-- ==================== MODAL AGREGAR AMIG@ ==================== -->
+    <div id="addFriendModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-tinta/70 backdrop-blur-sm">
+        <div class="bg-crema border-4 border-tinta rounded-3xl shadow-brutal-lg max-w-sm w-full p-6 relative animate-pop-in">
+            <button type="button" id="closeAddFriendModal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white border-2 border-tinta font-bold flex items-center justify-center hover:bg-salsa hover:text-white cursor-pointer">×</button>
+            <h2 class="font-display text-2xl font-bold mb-1 flex items-center gap-2">
+                <span>🥳</span>
+                <span>Agregar Amig@</span>
+            </h2>
+            <p class="text-xs font-semibold text-tinta/70 mb-4">Crea una nueva columna en el tablero para alguien más.</p>
 
-        <section id="vista-editor" class="view">
-            <div class="editor-header">
-                <button class="btn-secondary" onclick="navegar('vista-kanban')">⬅ Volver</button>
-                <input type="text" id="capitulo-titulo" placeholder="Título del Capítulo...">
-                <button class="btn-icon" onclick="toggleZenMode()" title="Modo Zen (Escritura Inmersiva)">👁️</button>
-                <button class="btn-icon btn-mic" id="btn-dictado" onclick="toggleDictado()" title="Dictado por Voz (Ctrl + Espacio)">🎤</button>
-                <button class="btn-primary" onclick="guardarCapituloActual()" id="btn-save-cap">💾 Guardar</button>
-            </div>
-            
-            <div class="editor-workspace">
-                <div class="editor-main"><div id="quill-editor"></div></div>
-                <aside class="editor-sidebar">
-                    <div class="sidebar-tabs">
-                        <button class="side-tab active" onclick="cambiarTabEditor('tab-etiquetas', this)">🏷️ Etiquetas</button>
-                        <button class="side-tab" onclick="cambiarTabEditor('tab-analiticas', this)">📊 Analíticas</button>
-                    </div>
+            <form id="addFriendForm" class="space-y-4">
+                <div>
+                    <label class="block font-display font-bold text-xs uppercase tracking-wider mb-1">Nombre del amig@</label>
+                    <input 
+                        type="text" 
+                        id="friendNameInput" 
+                        placeholder="Ej. Cami, Diego, Vale..." 
+                        maxlength="18"
+                        required
+                        autocomplete="off"
+                        class="w-full px-3.5 py-2.5 text-base font-bold bg-white border-3 border-tinta rounded-xl shadow-brutal-sm focus:outline-none focus:ring-3 focus:ring-turquesa"
+                    >
+                </div>
 
-                    <div id="tab-etiquetas" class="side-content active">
-                        <div class="autocomplete-wrapper">
-                            <input type="text" id="tag-autocomplete" class="autocomplete-input" placeholder="Buscar personaje, lugar, época..." autocomplete="off">
-                            <div id="autocomplete-list" class="autocomplete-list"></div>
-                        </div>
-                        <div class="tags-container" id="contenedor-etiquetas"></div>
-                    </div>
+                <div>
+                    <label class="block font-display font-bold text-xs uppercase tracking-wider mb-1.5">Avatar</label>
+                    <div id="friendAvatarPicker" class="grid grid-cols-6 gap-1.5"></div>
+                </div>
 
-                    <div id="tab-analiticas" class="side-content" style="display:none;">
-                        <button class="btn-primary" style="width:100%; margin-bottom:1.5rem;" onclick="calcularAnaliticas()">🔄 Calcular Analíticas</button>
-                        <div id="panel-metricas" style="display:flex; flex-direction:column; gap:1rem;">
-                            <p style="color:var(--text-muted); font-size:0.9rem; text-align:center;">Presiona el botón para analizar el texto usando NLP.</p>
-                        </div>
-                    </div>
-                </aside>
-            </div>
-        </section>
+                <div>
+                    <label class="block font-display font-bold text-xs uppercase tracking-wider mb-1.5">Color de columna</label>
+                    <div id="friendColorPicker" class="flex gap-1.5"></div>
+                </div>
 
-        <div class="zen-floating-tools">
-            <button class="zen-btn btn-mic-zen" onclick="toggleDictado()" title="Dictado por Voz">🎤</button>
-            <button class="zen-btn" onclick="toggleZenMode()" title="Salir del Modo Zen">❌</button>
+                <button 
+                    type="submit" 
+                    class="w-full py-3 bg-turquesa text-tinta font-display font-bold text-base border-3 border-tinta rounded-xl shadow-brutal btn-brutal cursor-pointer"
+                >
+                    ➕ Añadir al tablero
+                </button>
+            </form>
         </div>
+    </div>
 
-        <section id="vista-indice" class="view">
-            <div class="wb-layout">
-                <div class="wb-content" style="max-width: 800px; margin: 0 auto; width: 100%;">
-                    <div class="wb-header">
-                        <h3>Orden de Lectura (Capítulos Finalizados)</h3>
-                        <div style="display:flex; gap:0.5rem;">
-                            <button class="btn-secondary" onclick="guardarOrdenIndice()" id="btn-save-order">Guardar Orden</button>
-                            <button class="btn-primary" onclick="exportarLibro()" id="btn-exportar">📚 Exportar HTML</button>
-                        </div>
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 flex flex-col gap-6">
+
+        <!-- BANCO DE INGREDIENTES DISPONIBLES + INPUT AGREGAR -->
+        <section 
+            id="availablePoolZone"
+            data-owner="available"
+            class="drop-zone bg-white border-4 border-tinta rounded-3xl p-4 sm:p-5 shadow-brutal relative"
+        >
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl sm:text-3xl">🛒</span>
+                    <div>
+                        <h2 class="font-display text-lg sm:text-xl font-bold flex items-center gap-2">
+                            Ingredientes Disponibles
+                            <span id="availableCountBadge" class="px-2.5 py-0.5 text-xs font-extrabold bg-mango border-2 border-tinta rounded-full">0</span>
+                        </h2>
+                        <p class="text-xs font-semibold text-tinta/70">
+                            Haz <span class="underline decoration-salsa decoration-2 font-bold">clic en un ingrediente</span> para asignártelo (o usa 🗑️ para quitarlo si no se necesita)
+                        </p>
                     </div>
-                    <ul id="indice-lista" class="wb-list" style="cursor: grab;"></ul>
                 </div>
+
+                <!-- Formulario Agregar Nuevo Ingrediente -->
+                <form id="addIngredientForm" class="flex items-center gap-2 w-full md:w-auto">
+                    <div class="relative flex-1 md:w-64">
+                        <input 
+                            type="text" 
+                            id="newIngredientInput" 
+                            placeholder="Ej. Nachos, Salsa BBQ, Cervezas..." 
+                            maxlength="32"
+                            autocomplete="off"
+                            class="w-full pl-3.5 pr-3 py-2.5 text-sm font-bold bg-crema border-3 border-tinta rounded-xl focus:outline-none focus:ring-3 focus:ring-palta/50"
+                        >
+                    </div>
+                    <button 
+                        type="submit" 
+                        class="px-4 py-2.5 bg-salsa hover:bg-salsaDark text-white font-display font-bold text-sm border-3 border-tinta rounded-xl shadow-brutal-sm btn-brutal flex items-center gap-1 cursor-pointer shrink-0"
+                    >
+                        <span class="text-base leading-none">+</span>
+                        <span>Agregar</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Contenedor de Tags Disponibles -->
+            <div id="availableTagsContainer" class="flex flex-wrap gap-2.5 min-h-[76px] p-2 rounded-2xl bg-crema/70 border-2 border-dashed border-tinta/25">
+                <!-- Los tags se renderizan dinámicamente aquí -->
             </div>
         </section>
 
-        <section id="vista-worldbuilding" class="view">
-            <div class="wb-layout">
-                <aside class="wb-sidebar">
-                    <button class="wb-tab active" onclick="seleccionarCategoriaWB('Personajes', this)">👤 Personajes</button>
-                    <button class="wb-tab" onclick="seleccionarCategoriaWB('Almas', this)">✨ Linajes</button>
-                    <button class="wb-tab" onclick="seleccionarCategoriaWB('Lugar', this)">📍 Lugares</button>
-                    <button class="wb-tab" onclick="seleccionarCategoriaWB('Trama', this)">📜 Tramas</button>
-                    <button class="wb-tab" onclick="seleccionarCategoriaWB('Epoca', this)">⏳ Épocas</button>
-                </aside>
-                <div class="wb-content">
-                    <div class="wb-header">
-                        <h3 id="wb-titulo-categoria" style="color: var(--primary); font-size: 1.3rem;">Personajes</h3>
-                        <button class="btn-primary" onclick="nuevaEntidad()">+ Crear Nuevo</button>
-                    </div>
-                    <div id="wb-formulario" style="display: none;" class="wb-form-card">
-                        <input type="hidden" id="wb-id">
-                        <input type="text" id="wb-nombre" placeholder="Nombre / Título">
-                        <select id="wb-alma" style="display:none;"><option value="">-- Vincular a un Linaje (Opcional) --</option></select>
-                        <input type="text" id="wb-extra" placeholder="Dato Extra" style="display:none;">
-                        <input type="text" id="wb-apodos" placeholder="Apodos (separados por coma. Ej: El Rey, Mago)" style="display:none;">
-                        <textarea id="wb-descripcion" placeholder="Descripción / Biografía" rows="4"></textarea>
-                        <div style="display: flex; justify-content: flex-end; gap: 0.8rem; margin-top: 0.5rem;">
-                            <button class="btn-secondary" onclick="cancelarEdicion()">Cancelar</button>
-                            <button class="btn-primary" onclick="guardarEntidad()" id="btn-save-wb">Guardar</button>
-                        </div>
-                    </div>
-                    <ul id="wb-lista" class="wb-list"></ul>
+        <!-- TABLERO KANBAN DE PARTICIPANTES -->
+        <section class="flex-1 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <h2 class="font-display text-xl sm:text-2xl font-bold flex items-center gap-2">
+                        <span>👨‍🍳</span>
+                        <span>¿Qué lleva cada uno?</span>
+                        <span id="participantsCountBadge" class="px-2.5 py-0.5 text-xs font-extrabold bg-palta text-white border-2 border-tinta rounded-full">3</span>
+                    </h2>
+                    <span id="syncTickerBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white border-2 border-tinta/20 text-tinta/70">
+                        Modo local
+                    </span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button 
+                        id="quickAddFriendInlineBtn"
+                        class="px-3 py-1 bg-white hover:bg-turquesa/25 text-tinta font-display font-bold text-xs border-2 border-tinta rounded-xl shadow-brutal-sm btn-brutal cursor-pointer"
+                    >
+                        ➕ Agregar Amig@
+                    </button>
+                    <button 
+                        id="resetDemoBtn"
+                        class="text-xs font-bold text-tinta/60 hover:text-salsa underline cursor-pointer"
+                    >
+                        Liberar ingredientes
+                    </button>
                 </div>
             </div>
-        </section>
 
-        <section id="vista-lineatiempo" class="view"><div class="timeline-container" id="timeline-render"></div></section>
-        <section id="vista-grafo" class="view">
-            <div class="wb-layout">
-                <div class="wb-content" style="width: 100%;">
-                    <div class="wb-header">
-                        <h3>Grafo de Relaciones del Universo</h3>
-                    </div>
-                    <div id="network-container" style="width: 100%; height: 75vh; border: 1px solid var(--border); border-radius: var(--radius); background: #f8fafc; box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.03);"></div>
-                </div>
+            <!-- Grid / Scroll Horizontal de Columnas por Amigo -->
+            <div id="kanbanColumnsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 pb-8">
+                <!-- Las columnas de Marco, Maik, Sami y amigos se renderizan aquí -->
             </div>
         </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
-    
+    <!-- Toast Notification flotante -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-tinta text-crema border-3 border-mango px-4 py-3 rounded-2xl shadow-brutal flex items-center gap-2.5 font-bold text-sm">
+            <span id="toastIcon" class="text-xl">🌮</span>
+            <span id="toastMessage">¡Ingrediente asignado!</span>
+        </div>
+    </div>
+
+    <!-- ==================== LÓGICA DE APLICACIÓN, CLIPBOARD Y GOOGLE APPS SCRIPT ==================== -->
     <script>
-        const API_URL = "https://script.google.com/macros/s/AKfycbzx9No5Vrs2xfgrIBp0ysIltY3wwD_rvLVrqhDpkVmszwyEKz3WsUeGWDEH4sb4l2f9/exec"; 
-        let DB = { capitulos: [], personajes: [], enciclopedia: [], lineaTiempo: [], almas: [] };
-        let capituloActivoId = null; let capituloActivoFileId = null; let etiquetasActuales = []; 
-        let categoriaActivaWB = 'Personajes'; let activeFilters = [];
+        // =========================================================================
+        // ☁️ CONEXIÓN CON GOOGLE SHEETS (GOOGLE APPS SCRIPT) - COSTO $0
+        // =========================================================================
+        // Pega aquí entre comillas la URL de tu aplicación web publicada en Apps Script
+        // Ejemplo: "https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxxx/exec"
+        // Si la dejas vacía (""), la app funcionará en modo local en tu navegador.
+        const GOOGLE_SHEET_API_URL = "";
 
-        const quill = new Quill('#quill-editor', { theme: 'snow', placeholder: 'Comienza tu manuscrito épico...' });
+        /* CÓDIGO PARA COPIAR Y PEGAR EN EXTENSIONES > APPS SCRIPT DE TU GOOGLE SHEET:
+        ---------------------------------------------------------------------------
+        const SHEET_NAME = 'FajitaKanban';
 
-        // === REGISTRO DEL SERVICE WORKER (PWA) ===
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                .then(reg => console.log('Service Worker registrado con éxito.', reg.scope))
-                .catch(err => console.error('Error al registrar el Service Worker:', err));
-            });
+        function getOrCreateSheet() {
+          const ss = SpreadsheetApp.getActiveSpreadsheet();
+          let sheet = ss.getSheetByName(SHEET_NAME);
+          if (!sheet) {
+            sheet = ss.insertSheet(SHEET_NAME);
+            sheet.getRange('A1:C1').setValues([['KEY', 'JSON_DATA', 'UPDATED_AT']]);
+          }
+          return sheet;
         }
 
-        function toggleZenMode() { document.body.classList.toggle('zen-mode'); }
-
-        const inputBusqueda = document.getElementById('tag-autocomplete');
-        const listaResultados = document.getElementById('autocomplete-list');
-
-        function obtenerEntidadesUnificadas() {
-            let entidades = [];
-            DB.personajes.forEach(p => entidades.push({ entidad: p.Nombre, categoria: 'Personaje', extra: p.Epoca || '' }));
-            DB.lineaTiempo.forEach(e => entidades.push({ entidad: e.Epoca + " - " + e.Titulo, categoria: 'Epoca', extra: '' }));
-            DB.enciclopedia.forEach(e => entidades.push({ entidad: e.Nombre, categoria: e.Categoria, extra: '' }));
-            return entidades.filter(e => e.entidad); 
+        function readState(sheet) {
+          const val = sheet.getRange('B2').getValue();
+          if (!val) return null;
+          try { return JSON.parse(val); } catch (e) { return null; }
         }
 
-        inputBusqueda.addEventListener('input', function() {
-            const valor = this.value.toLowerCase(); listaResultados.innerHTML = '';
-            if (!valor) { listaResultados.style.display = 'none'; return; }
-            const entidades = obtenerEntidadesUnificadas();
-            const filtrados = entidades.filter(e => e.entidad.toLowerCase().includes(valor));
+        function writeState(sheet, dataObj) {
+          sheet.getRange('A2').setValue('STATE');
+          sheet.getRange('B2').setValue(JSON.stringify(dataObj));
+          sheet.getRange('C2').setValue(new Date().toISOString());
+        }
 
-            if (filtrados.length > 0) {
-                filtrados.slice(0, 10).forEach(item => { 
-                    const div = document.createElement('div'); div.className = 'autocomplete-item';
-                    div.innerHTML = `<span style="font-weight:600; color:var(--text-main);">${item.entidad}</span><span class="tag-badge-small bg-${item.categoria.toLowerCase()}">${item.categoria}</span>`;
-                    div.onclick = () => { agregarEtiqueta(item.categoria, item.entidad); inputBusqueda.value = ''; listaResultados.style.display = 'none'; };
-                    listaResultados.appendChild(div);
-                });
-                listaResultados.style.display = 'block';
-            } else {
-                listaResultados.innerHTML = `<div class="autocomplete-item" style="color:var(--text-muted); justify-content:center;">No se encontraron resultados</div>`;
-                listaResultados.style.display = 'block';
+        function doGet(e) {
+          const sheet = getOrCreateSheet();
+          return ContentService
+            .createTextOutput(JSON.stringify({ ok: true, state: readState(sheet) }))
+            .setMimeType(ContentService.MimeType.JSON);
+        }
+
+        function doPost(e) {
+          const lock = LockService.getScriptLock();
+          lock.tryLock(5000);
+          try {
+            const sheet = getOrCreateSheet();
+            const payload = JSON.parse(e.postData.contents);
+            let current = readState(sheet) || { participants: {}, ingredients: {} };
+
+            if (payload.action === 'sync_full' && payload.state) {
+              current = payload.state;
+            } else if (payload.action === 'upsert_participant' && payload.participant) {
+              current.participants[payload.participant.id] = payload.participant;
+            } else if (payload.action === 'assign_ingredient') {
+              if (current.ingredients[payload.ingId]) {
+                current.ingredients[payload.ingId].ownerId = payload.ownerId;
+                current.ingredients[payload.ingId].updatedAt = Date.now();
+              }
+            } else if (payload.action === 'add_ingredient' && payload.ingredient) {
+              current.ingredients[payload.ingredient.id] = payload.ingredient;
+            } else if (payload.action === 'delete_ingredient' && payload.ingId) {
+              delete current.ingredients[payload.ingId];
+            } else if (payload.action === 'reset_all' && payload.ingredients) {
+              current.ingredients = payload.ingredients;
             }
-        });
 
-        document.addEventListener('click', function(e) { if (e.target !== inputBusqueda && e.target !== listaResultados) listaResultados.style.display = 'none'; });
-
-        function agregarEtiqueta(cat, ent) {
-            if(cat && ent && !etiquetasActuales.some(e => e.entidad === ent && e.categoria === cat)) { etiquetasActuales.push({ categoria: cat, entidad: ent }); renderizarEtiquetas(); }
+            writeState(sheet, current);
+            return ContentService
+              .createTextOutput(JSON.stringify({ ok: true, state: current }))
+              .setMimeType(ContentService.MimeType.JSON);
+          } finally {
+            lock.releaseLock();
+          }
         }
-        function eliminarEtiqueta(index) { etiquetasActuales.splice(index, 1); renderizarEtiquetas(); }
-        function renderizarEtiquetas() {
-            const cont = document.getElementById('contenedor-etiquetas'); cont.innerHTML = '';
-            etiquetasActuales.forEach((e, i) => {
-                const span = document.createElement('span'); span.className = `tag-badge bg-${e.categoria.toLowerCase()}`;
-                span.innerHTML = `${e.entidad} <button onclick="eliminarEtiqueta(${i})">×</button>`; cont.appendChild(span);
-            });
-        }
+        ---------------------------------------------------------------------------
+        */
 
-        let recognition; let isRecording = false;
-        if ('webkitSpeechRecognition' in window) {
-            recognition = new webkitSpeechRecognition(); recognition.continuous = true; recognition.interimResults = false; recognition.lang = 'es-ES';
-            recognition.onstart = function() { isRecording = true; document.getElementById('btn-dictado').classList.add('recording'); document.querySelector('.btn-mic-zen').classList.add('recording'); };
-            recognition.onresult = function(event) {
-                let transcript = ''; for (let i = event.resultIndex; i < event.results.length; ++i) transcript += event.results[i][0].transcript;
-                const range = quill.getSelection(true); quill.insertText(range.index, transcript + ' '); quill.setSelection(range.index + transcript.length + 1);
-            };
-            recognition.onend = function() { isRecording = false; document.getElementById('btn-dictado').classList.remove('recording'); document.querySelector('.btn-mic-zen').classList.remove('recording'); };
-        }
-        document.addEventListener('keydown', function(e) { if (e.ctrlKey && e.code === 'Space') { e.preventDefault(); if(document.getElementById('vista-editor').classList.contains('active')) toggleDictado(); } });
-        function toggleDictado() { if(!recognition) return alert('El dictado requiere Google Chrome.'); if (isRecording) { recognition.stop(); } else { recognition.start(); } }
+        // -------------------- CONFIGURACIÓN DE DATOS INICIALES --------------------
+        const AVATARS = ['😎', '🤠', '🥑', '🌶️', '🌮', '🔥', '🦊', '🐻', '🐸', '🦁', '🐼', '🦄'];
+        const CARD_COLORS = [
+            { id: 'palta', name: 'Palta', bg: 'bg-[#E9F9D4]', header: 'bg-palta', text: 'text-white' },
+            { id: 'mango', name: 'Mango', bg: 'bg-[#FFF3CC]', header: 'bg-mango', text: 'text-tinta' },
+            { id: 'salsa', name: 'Salsa', bg: 'bg-[#FFE2E2]', header: 'bg-salsa', text: 'text-white' },
+            { id: 'turquesa', name: 'Cielo', bg: 'bg-[#DCF7FC]', header: 'bg-turquesa', text: 'text-tinta' },
+            { id: 'morado', name: 'Uva', bg: 'bg-[#F3E8FF]', header: 'bg-morado', text: 'text-white' }
+        ];
 
-        async function fetchAPI(action, data = {}) {
-            const pin = document.getElementById('pin-input').value;
+        // 3 Personas predeterminadas: Marco, Maik y Sami
+        const DEFAULT_PARTICIPANTS = {
+            'user_marco': { id: 'user_marco', name: 'Marco', avatar: '😎', color: 'mango', joinedAt: 1 },
+            'user_maik':  { id: 'user_maik',  name: 'Maik',  avatar: '🥑', color: 'palta', joinedAt: 2 },
+            'user_sami':  { id: 'user_sami',  name: 'Sami',  avatar: '🌶️', color: 'salsa', joinedAt: 3 }
+        };
+
+        // Catálogo inicial ampliado (Fajitas + Vegano + Bebestibles + Descartables)
+        const INITIAL_INGREDIENTS = [
+            { id: 'ing_tortillas_trigo', name: 'Tortillas de trigo', emoji: '🫓' },
+            { id: 'ing_pollo', name: 'Pollo salteado', emoji: '🍗' },
+            { id: 'ing_hamburguesa_soya', name: 'Hamburguesa de soya', emoji: '🍔' },
+            { id: 'ing_carne_picada', name: 'Carne picada / mechada', emoji: '🥩' },
+            { id: 'ing_porotos_negros', name: 'Porotos negros', emoji: '🫘' },
+            { id: 'ing_tomate', name: 'Tomate en cubos', emoji: '🍅' },
+            { id: 'ing_lechuga', name: 'Lechuga picada', emoji: '🥬' },
+            { id: 'ing_palta', name: 'Palta / Guacamole', emoji: '🥑' },
+            { id: 'ing_cebolla', name: 'Cebolla morada', emoji: '🧅' },
+            { id: 'ing_choclo', name: 'Choclo', emoji: '🌽' },
+            { id: 'ing_pimenton', name: 'Pimentón', emoji: '🫑' },
+            { id: 'ing_queso_rallado', name: 'Queso rallado', emoji: '🧀' },
+            { id: 'ing_queso_vegano', name: 'Queso vegano', emoji: '🌱' },
+            { id: 'ing_crema_acida', name: 'Crema ácida', emoji: '🥣' },
+            { id: 'ing_salsa_ajo_pebre', name: 'Salsa de ajo / Pebre', emoji: '🌶️' },
+            { id: 'ing_cilantro', name: 'Cilantro fresco', emoji: '🌿' },
+            { id: 'ing_bebidas', name: 'Bebidas', emoji: '🥤' },
+            { id: 'ing_jugos', name: 'Jugos', emoji: '🧃' },
+            { id: 'ing_hielo', name: 'Hielo', emoji: '🧊' },
+            { id: 'ing_servilletas', name: 'Servilletas', emoji: '🧻' },
+            { id: 'ing_platos_vasos', name: 'Platos y vasos', emoji: '🍽️' }
+        ];
+
+        // -------------------- ESTADO GLOBAL DE LA APP --------------------
+        const STORAGE_KEY_LOCAL_STATE = 'fajita_kanban_local_state_v3';
+        const STORAGE_KEY_ACTIVE_USER = 'fajita_kanban_active_user_v3';
+
+        let state = {
+            currentUser: DEFAULT_PARTICIPANTS['user_marco'],
+            friendAvatar: '🤠',
+            friendColor: 'turquesa',
+            soundEnabled: true,
+            gasUrl: GOOGLE_SHEET_API_URL.trim(),
+            isDragging: false,
+            lastSyncTimestamp: null,
+            participants: {},
+            ingredients: {}
+        };
+
+        let pollingInterval = null;
+        let tickerInterval = null;
+
+        // -------------------- SINTETIZADOR DE AUDIO (WEB AUDIO API) --------------------
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!state.soundEnabled) return;
             try {
-                const response = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ pin, action, data }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
-                const result = await response.json(); if(!result.success) throw new Error(result.error); return result.data;
-            } catch (error) { alert("Error de conexión. ¿Estás Offline? \n\n" + error.message); return null; }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'assign') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                } else if (type === 'return') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(480, now);
+                    osc.frequency.exponentialRampToValueAtTime(280, now + 0.12);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+                    osc.start(now);
+                    osc.stop(now + 0.14);
+                } else if (type === 'add') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.07);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+                    osc.start(now);
+                    osc.stop(now + 0.18);
+                } else if (type === 'copy') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(660, now);
+                    osc.frequency.setValueAtTime(880, now + 0.06);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                } else if (type === 'delete') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.14);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                }
+            } catch (e) {}
         }
 
-        async function cargarDatosIniciales() {
-            const btn = document.getElementById('btn-sync'); btn.textContent = "Sincronizando..."; btn.disabled = true;
-            const data = await fetchAPI("getInitialData");
-            if(data) {
-                DB = data; renderizarKanban(); renderizarFiltros(); 
-                if(document.getElementById('vista-worldbuilding').classList.contains('active')) renderizarListaWB();
-                if(document.getElementById('vista-lineatiempo').classList.contains('active')) renderizarLineaTiempo();
-                if(document.getElementById('vista-indice').classList.contains('active')) renderizarIndice();
-                if(document.getElementById('vista-grafo').classList.contains('active')) renderizarGrafo();
+        // -------------------- DETECCIÓN INTELIGENTE DE EMOJI --------------------
+        function detectEmoji(text) {
+            const t = text.toLowerCase();
+            const map = [
+                { keys: ['soya', 'tofu', 'vegano', 'vegana', 'seitan'], emoji: '🌱' },
+                { keys: ['hamburguesa', 'burger'], emoji: '🍔' },
+                { keys: ['pollo', 'pechuga', 'ave'], emoji: '🍗' },
+                { keys: ['carne', 'vacuno', 'lomo', 'posta', 'asado', 'res', 'mechada', 'picada'], emoji: '🥩' },
+                { keys: ['cerdo', 'chancho', 'tocino', 'bacon'], emoji: '🥓' },
+                { keys: ['camaron', 'gamba', 'pescado', 'salmon', 'atun'], emoji: '🍤' },
+                { keys: ['tortilla', 'pan', 'masa', 'taco', 'wrap'], emoji: '🫓' },
+                { keys: ['nacho', 'totopo', 'dorito', 'papas', 'snack'], emoji: '🌮' },
+                { keys: ['palta', 'aguacate', 'guacamole'], emoji: '🥑' },
+                { keys: ['tomate', 'cherry'], emoji: '🍅' },
+                { keys: ['cebolla', 'cebollin'], emoji: '🧅' },
+                { keys: ['ajo'], emoji: '🧄' },
+                { keys: ['pimenton', 'morron', 'pimiento'], emoji: '🫑' },
+                { keys: ['aji', 'jalapeno', 'picante', 'tabasco', 'merquen', 'pebre', 'salsa'], emoji: '🌶️' },
+                { keys: ['lechuga', 'cilantro', 'perejil', 'verde', 'ensalada', 'rucula', 'espinaca'], emoji: '🥬' },
+                { keys: ['limon', 'lima'], emoji: '🍋' },
+                { keys: ['queso', 'cheddar', 'gauda', 'mozzarella'], emoji: '🧀' },
+                { keys: ['crema', 'yogurt', 'yogur', 'mayo', 'mayonesa', 'aderezo'], emoji: '🥣' },
+                { keys: ['poroto', 'frijol', 'lenteja', 'garbanzo'], emoji: '🫘' },
+                { keys: ['choclo', 'maiz', 'elote'], emoji: '🌽' },
+                { keys: ['champinon', 'hongo', 'seta'], emoji: '🍄' },
+                { keys: ['cerveza', 'chela', 'birra'], emoji: '🍺' },
+                { keys: ['vino', 'tinto', 'blanco'], emoji: '🍷' },
+                { keys: ['jugo'], emoji: '🧃' },
+                { keys: ['hielo'], emoji: '🧊' },
+                { keys: ['servilleta', 'toalla', 'papel'], emoji: '🧻' },
+                { keys: ['plato', 'vaso', 'cubierto', 'tenedor'], emoji: '🍽️' },
+                { keys: ['bebida', 'refresco', 'coca', 'agua', 'sprite', 'fanta'], emoji: '🥤' },
+                { keys: ['postre', 'dulce', 'helado', 'torta', 'chocolate'], emoji: '🍨' }
+            ];
+            for (const item of map) {
+                if (item.keys.some(k => t.includes(k))) return item.emoji;
             }
-            btn.textContent = "Sincronizar Nube"; btn.disabled = false;
+            const fallbacks = ['🥙', '🥗', '🍲', '🍽️', '✨', '🥘'];
+            return fallbacks[Math.floor(Math.random() * fallbacks.length)];
         }
 
-        function navegar(idVista, btnElement = null) {
-            document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById(idVista).classList.add('active');
-            if(btnElement) { document.querySelectorAll('.btn-nav').forEach(b => b.classList.remove('active')); btnElement.classList.add('active'); } 
-            else { document.querySelectorAll('.btn-nav').forEach(b => b.classList.remove('active')); document.querySelector('.btn-nav[onclick*="vista-kanban"]').classList.add('active'); }
+        // -------------------- EFECTOS VISUALES Y TOAST --------------------
+        function triggerConfettiBurst(xRatio = 0.5, yRatio = 0.6) {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 36,
+                    spread: 65,
+                    origin: { x: xRatio, y: yRatio },
+                    colors: ['#58CC02', '#FFB800', '#FF4B4B', '#06B6D4', '#A855F7'],
+                    disableForReducedMotion: true
+                });
+            }
         }
 
-        document.querySelectorAll('.kanban-items').forEach(columna => { new Sortable(columna, { group: 'shared', animation: 150, onEnd: function (evt) { const id = evt.item.getAttribute('data-id'); actualizarEstadoKanban(id, evt.to.getAttribute('data-estado')); }}); });
+        let toastTimeout;
+        function showToast(msg, icon = '🌮') {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            document.getElementById('toastIcon').textContent = icon;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2600);
+        }
 
-        function renderizarFiltros() {
-            const tagSet = new Set(); DB.capitulos.forEach(cap => { try { const tags = cap.Etiquetas_JSON ? JSON.parse(cap.Etiquetas_JSON) : []; tags.forEach(t => tagSet.add(JSON.stringify(t))); } catch(e) {} });
-            const filterContainer = document.getElementById('kanban-filters'); filterContainer.innerHTML = '<span style="color:var(--primary);">Filtros (AND):</span>';
-            tagSet.forEach(tagStr => {
-                const tag = JSON.parse(tagStr); const btn = document.createElement('button'); btn.className = `filter-badge bg-${tag.categoria.toLowerCase()}`; btn.textContent = tag.entidad;
-                if(activeFilters.some(af => af.entidad === tag.entidad && af.categoria === tag.categoria)) btn.classList.add('active-filter');
-                btn.onclick = () => toggleFilter(tag, btn); filterContainer.appendChild(btn);
+        // -------------------- COPIAR AL PORTAPAPELES (COMPATIBLE IFRAME Y BROWSER) --------------------
+        function copyTextToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            let success = false;
+            try {
+                success = document.execCommand('copy');
+            } catch (err) {
+                success = false;
+            }
+            document.body.removeChild(textarea);
+            return success;
+        }
+
+        function copyPersonContributions(personId, btnEl) {
+            const person = state.participants[personId];
+            if (!person) return;
+
+            const allIngredients = Object.values(state.ingredients).sort((a, b) => (a.order || 0) - (b.order || 0));
+            const items = allIngredients.filter(i => i.ownerId === personId);
+
+            let formattedText = `🌮 *Aportes de ${person.name} (${person.avatar}):*\n`;
+            if (items.length === 0) {
+                formattedText += `- (Aún sin ingredientes asignados)`;
+            } else {
+                formattedText += items.map(item => `- ${item.emoji} ${item.name}`).join('\n');
+            }
+
+            const copied = copyTextToClipboard(formattedText);
+            if (copied) {
+                playSound('copy');
+                showToast(`¡Aportes de ${person.name} copiados al portapapeles!`, '📋');
+                if (btnEl) {
+                    const originalHTML = btnEl.innerHTML;
+                    btnEl.innerHTML = `<span>✅</span><span>¡Copiado!</span>`;
+                    btnEl.classList.add('bg-palta', 'text-white');
+                    btnEl.classList.remove('bg-white', 'text-tinta');
+                    setTimeout(() => {
+                        btnEl.innerHTML = originalHTML;
+                        btnEl.classList.remove('bg-palta', 'text-white');
+                        btnEl.classList.add('bg-white', 'text-tinta');
+                    }, 1600);
+                }
+            }
+        }
+
+        // -------------------- PERSISTENCIA LOCAL Y SINCRONIZACIÓN GOOGLE SHEETS (GAS) --------------------
+        function saveLocalSnapshot() {
+            try {
+                localStorage.setItem(STORAGE_KEY_LOCAL_STATE, JSON.stringify({
+                    participants: state.participants,
+                    ingredients: state.ingredients
+                }));
+            } catch (e) {}
+        }
+
+        function loadInitialState() {
+            let loaded = null;
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_LOCAL_STATE);
+                if (raw) loaded = JSON.parse(raw);
+            } catch (e) {}
+
+            if (loaded && loaded.participants && Object.keys(loaded.participants).length > 0) {
+                state.participants = loaded.participants;
+                state.ingredients = loaded.ingredients || {};
+            } else {
+                state.participants = JSON.parse(JSON.stringify(DEFAULT_PARTICIPANTS));
+                const ingMap = {};
+                INITIAL_INGREDIENTS.forEach((item, idx) => {
+                    ingMap[item.id] = { ...item, ownerId: 'available', order: idx };
+                });
+                state.ingredients = ingMap;
+                saveLocalSnapshot();
+            }
+
+            const savedUserId = localStorage.getItem(STORAGE_KEY_ACTIVE_USER);
+            if (savedUserId && state.participants[savedUserId]) {
+                state.currentUser = state.participants[savedUserId];
+            } else if (!state.currentUser || !state.participants[state.currentUser.id]) {
+                state.currentUser = Object.values(state.participants)[0];
+            }
+            renderHeaderUserSelector();
+        }
+
+        async function postToGas(payloadObj) {
+            if (!state.gasUrl) return;
+            try {
+                // Uso de text/plain evita preflight CORS en Google Apps Script Web Apps
+                const res = await fetch(state.gasUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payloadObj)
+                });
+                const json = await res.json();
+                if (json && json.ok && json.state && !state.isDragging) {
+                    applyRemoteState(json.state);
+                }
+            } catch (err) {
+                console.warn('Error enviando datos a Google Sheets:', err);
+            }
+        }
+
+        async function fetchFromGas(isInitial = false) {
+            if (!state.gasUrl) return;
+            if (state.isDragging) return; // Pausar mientras se arrastra un tag
+
+            try {
+                const urlWithCacheBust = `${state.gasUrl}${state.gasUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
+                const res = await fetch(urlWithCacheBust);
+                const json = await res.json();
+
+                if (json && json.ok) {
+                    state.lastSyncTimestamp = Date.now();
+                    updateSyncIndicators(true);
+
+                    if (!json.state || !json.state.participants || Object.keys(json.state.participants).length === 0) {
+                        // Si el Sheet está vacío por primera vez, subimos el estado base con Marco, Maik y Sami
+                        await postToGas({
+                            action: 'sync_full',
+                            state: {
+                                participants: state.participants,
+                                ingredients: state.ingredients
+                            }
+                        });
+                    } else {
+                        applyRemoteState(json.state);
+                    }
+                }
+            } catch (err) {
+                updateSyncIndicators(false);
+            }
+        }
+
+        function applyRemoteState(remoteState) {
+            if (!remoteState) return;
+            if (remoteState.participants && Object.keys(remoteState.participants).length > 0) {
+                state.participants = remoteState.participants;
+            }
+            if (remoteState.ingredients) {
+                state.ingredients = remoteState.ingredients;
+            }
+            saveLocalSnapshot();
+            renderHeaderUserSelector();
+            renderBoard();
+        }
+
+        function startGasPolling() {
+            if (pollingInterval) clearInterval(pollingInterval);
+            if (tickerInterval) clearInterval(tickerInterval);
+
+            if (!state.gasUrl) {
+                updateSyncIndicators(false);
+                return;
+            }
+
+            fetchFromGas(true);
+            // Polling automático cada 5 segundos
+            pollingInterval = setInterval(() => {
+                fetchFromGas(false);
+            }, 5000);
+
+            tickerInterval = setInterval(() => {
+                if (!state.gasUrl || !state.lastSyncTimestamp) return;
+                const secs = Math.max(0, Math.floor((Date.now() - state.lastSyncTimestamp) / 1000));
+                const badge = document.getElementById('syncTickerBadge');
+                if (badge) {
+                    badge.textContent = state.isDragging
+                        ? '⏸️ Pausa al arrastrar...'
+                        : `🔄 Sincronizado hace ${secs}s (cada 5s)`;
+                }
+            }, 1000);
+        }
+
+        function updateSyncIndicators(connected) {
+            const statusText = document.getElementById('connectionStatusText');
+            const tickerBadge = document.getElementById('syncTickerBadge');
+
+            if (state.gasUrl && connected) {
+                statusText.textContent = 'SINCRONIZADO EN VIVO';
+                tickerBadge.textContent = '🔄 Sincronizado ahora (cada 5s)';
+            } else if (state.gasUrl && !connected) {
+                statusText.textContent = 'CONECTANDO SHEET...';
+                tickerBadge.textContent = '⚠️ Esperando respuesta del Sheet...';
+            } else {
+                statusText.textContent = 'MODO LOCAL';
+                tickerBadge.textContent = '💾 Modo local';
+            }
+        }
+
+        // -------------------- OPERACIONES DE NEGOCIO --------------------
+        async function addOrUpdateParticipant(participant, setAsCurrent = false) {
+            state.participants[participant.id] = participant;
+            if (setAsCurrent) {
+                state.currentUser = participant;
+                localStorage.setItem(STORAGE_KEY_ACTIVE_USER, participant.id);
+            }
+            saveLocalSnapshot();
+            renderHeaderUserSelector();
+            renderBoard();
+            await postToGas({ action: 'upsert_participant', participant });
+        }
+
+        async function assignIngredient(ingId, newOwnerId, clientX = null, clientY = null) {
+            const ing = state.ingredients[ingId];
+            if (!ing || ing.ownerId === newOwnerId) return;
+
+            const prevOwner = ing.ownerId;
+            ing.ownerId = newOwnerId;
+            ing.updatedAt = Date.now();
+            saveLocalSnapshot();
+            renderBoard();
+
+            if (newOwnerId !== 'available') {
+                playSound('assign');
+                const xRatio = clientX ? clientX / window.innerWidth : 0.5;
+                const yRatio = clientY ? clientY / window.innerHeight : 0.5;
+                triggerConfettiBurst(xRatio, yRatio);
+                const ownerName = state.participants[newOwnerId]?.name || 'alguien';
+                showToast(`${ownerName} lleva ${ing.name}`, ing.emoji);
+            } else if (prevOwner !== 'available') {
+                playSound('return');
+                showToast(`${ing.name} volvió a disponibles`, '↩️');
+            }
+
+            await postToGas({ action: 'assign_ingredient', ingId, ownerId: newOwnerId });
+        }
+
+        async function deleteIngredient(ingId) {
+            const ing = state.ingredients[ingId];
+            if (!ing) return;
+
+            const deletedName = ing.name;
+            delete state.ingredients[ingId];
+            saveLocalSnapshot();
+            playSound('delete');
+            renderBoard();
+            showToast(`"${deletedName}" eliminado de la lista`, '🗑️');
+
+            await postToGas({ action: 'delete_ingredient', ingId });
+        }
+
+        async function createNewIngredient(name) {
+            const cleanName = name.trim();
+            if (!cleanName) return;
+
+            const id = 'ing_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+            const emoji = detectEmoji(cleanName);
+            const newIng = {
+                id,
+                name: cleanName,
+                emoji,
+                ownerId: 'available',
+                order: Object.keys(state.ingredients).length,
+                isNew: true
+            };
+
+            state.ingredients[id] = newIng;
+            saveLocalSnapshot();
+            playSound('add');
+            renderBoard();
+            showToast(`¡Se agregó "${cleanName}" al banco!`, emoji);
+
+            const cleanForCloud = { ...newIng };
+            delete cleanForCloud.isNew;
+            await postToGas({ action: 'add_ingredient', ingredient: cleanForCloud });
+        }
+
+        // -------------------- RENDERIZADO DE UI Y PICKERS --------------------
+        function renderHeaderUserSelector() {
+            const container = document.getElementById('headerUserSelector');
+            if (!container) return;
+
+            const participantList = Object.values(state.participants).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+
+            container.innerHTML = participantList.map(person => {
+                const isSelected = state.currentUser && state.currentUser.id === person.id;
+                const colorTheme = CARD_COLORS.find(c => c.id === person.color) || CARD_COLORS[1];
+
+                return `
+                    <button 
+                        type="button" 
+                        data-header-user="${person.id}" 
+                        class="header-user-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border-3 font-display font-bold text-xs sm:text-sm transition cursor-pointer ${
+                            isSelected 
+                                ? `${colorTheme.header} ${colorTheme.text} border-tinta shadow-brutal-sm scale-105` 
+                                : 'bg-white hover:bg-amber-50 text-tinta border-tinta/30 hover:border-tinta opacity-80 hover:opacity-100'
+                        }"
+                    >
+                        <span class="text-base leading-none">${person.avatar}</span>
+                        <span>${escapeHtml(person.name)}</span>
+                        ${isSelected ? '<span class="text-[10px] px-1.5 py-0.2 bg-tinta text-mango rounded-full ml-0.5">YO</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+
+            container.querySelectorAll('.header-user-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const person = state.participants[btn.dataset.headerUser];
+                    if (!person) return;
+                    state.currentUser = person;
+                    localStorage.setItem(STORAGE_KEY_ACTIVE_USER, person.id);
+                    playSound('assign');
+                    renderHeaderUserSelector();
+                    renderBoard();
+                    showToast(`Ahora estás asignando como ${person.name}`, person.avatar);
+                });
             });
-            aplicarFiltrosKanban(); 
         }
 
-        function toggleFilter(tag, btn) {
-            const index = activeFilters.findIndex(f => f.entidad === tag.entidad && f.categoria === tag.categoria);
-            if(index > -1) { activeFilters.splice(index, 1); btn.classList.remove('active-filter'); } else { activeFilters.push(tag); btn.classList.add('active-filter'); }
-            aplicarFiltrosKanban();
-        }
+        function renderPickers() {
+            // Pickers del modal Agregar Amig@
+            const fAvatarPicker = document.getElementById('friendAvatarPicker');
+            fAvatarPicker.innerHTML = AVATARS.map(av => `
+                <button type="button" data-fav="${av}" class="fav-opt h-9 rounded-xl border-2 text-lg flex items-center justify-center transition cursor-pointer ${state.friendAvatar === av ? 'bg-mango border-tinta shadow-brutal-sm scale-105' : 'bg-white border-tinta/20 hover:border-tinta'}">
+                    ${av}
+                </button>
+            `).join('');
 
-        function aplicarFiltrosKanban() {
-            document.querySelectorAll('.kanban-card').forEach(card => {
-                const capId = card.getAttribute('data-id'); const cap = DB.capitulos.find(c => c.ID == capId); let capTags = [];
-                try { capTags = cap.Etiquetas_JSON ? JSON.parse(cap.Etiquetas_JSON) : []; } catch(e){}
-                const cumpleFiltro = activeFilters.every(af => capTags.some(ct => ct.entidad === af.entidad && ct.categoria === af.categoria));
-                card.style.display = (activeFilters.length === 0 || cumpleFiltro) ? 'flex' : 'none';
+            fAvatarPicker.querySelectorAll('.fav-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.friendAvatar = btn.dataset.fav;
+                    renderPickers();
+                });
+            });
+
+            const fColorPicker = document.getElementById('friendColorPicker');
+            fColorPicker.innerHTML = CARD_COLORS.map(c => `
+                <button type="button" data-fcol="${c.id}" class="fcol-opt flex-1 py-1.5 rounded-xl border-2 font-display font-bold text-xs transition cursor-pointer ${c.header} ${c.text} ${state.friendColor === c.id ? 'border-tinta shadow-brutal-sm scale-105' : 'border-transparent opacity-75'}">
+                    ${c.name}
+                </button>
+            `).join('');
+
+            fColorPicker.querySelectorAll('.fcol-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.friendColor = btn.dataset.fcol;
+                    renderPickers();
+                });
             });
         }
 
-        function renderizarKanban() {
-            document.querySelectorAll('.kanban-items').forEach(el => el.innerHTML = '');
-            DB.capitulos.forEach(cap => {
-                const estado = cap.Estado_Kanban || 'Ideas'; const contenedor = document.querySelector(`.kanban-items[data-estado="${estado}"]`);
-                if(contenedor) {
-                    const card = document.createElement('div'); card.className = 'kanban-card'; card.setAttribute('data-id', cap.ID);
-                    card.innerHTML = `<span><strong style="color:var(--text-main); font-size:1.05rem;">${cap.Titulo || 'Sin título'}</strong></span><button onclick="abrirEditor('${cap.ID}')">✏️</button>`;
-                    contenedor.appendChild(card);
+        function createIngredientTagElement(ing, isInsideColumn = false) {
+            const el = document.createElement('div');
+            el.className = `ingredient-tag group inline-flex items-center gap-2 px-3.5 py-2 bg-white border-3 border-tinta rounded-2xl shadow-brutal-sm cursor-pointer select-none ${ing.isNew ? 'animate-pop-in' : ''}`;
+            el.draggable = true;
+            el.dataset.ingId = ing.id;
+            el.title = isInsideColumn
+                ? 'Haz clic para devolver a disponibles o arrastra a otro amigo'
+                : 'Haz clic para asignártelo o arrastra a una columna';
+
+            if (ing.isNew) {
+                setTimeout(() => { delete ing.isNew; }, 600);
+            }
+
+            el.innerHTML = `
+                <div class="flex items-center gap-2 pointer-events-none">
+                    <span class="text-lg sm:text-xl leading-none">${ing.emoji}</span>
+                    <span class="font-bold text-xs sm:text-sm text-tinta">${escapeHtml(ing.name)}</span>
+                </div>
+                ${isInsideColumn ? `
+                    <span class="text-[10px] font-extrabold text-salsa/80 opacity-0 group-hover:opacity-100 transition pointer-events-none">↩ Quitar</span>
+                ` : `
+                    <div class="flex items-center gap-1 ml-1">
+                        <span class="text-[10px] font-extrabold text-paltaDark opacity-0 group-hover:opacity-100 transition pointer-events-none">+ YO</span>
+                        <button type="button" title="Eliminar ingrediente innecesario" class="delete-ing-btn w-6 h-6 rounded-lg bg-amber-100/80 hover:bg-salsa text-tinta/70 hover:text-white flex items-center justify-center text-xs transition cursor-pointer">
+                            🗑️
+                        </button>
+                    </div>
+                `}
+            `;
+
+            el.addEventListener('dragstart', (e) => {
+                state.isDragging = true;
+                el.classList.add('dragging');
+                e.dataTransfer.setData('text/plain', ing.id);
+                e.dataTransfer.effectAllowed = 'move';
+            });
+
+            el.addEventListener('dragend', () => {
+                state.isDragging = false;
+                el.classList.remove('dragging');
+                document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+            });
+
+            setupTouchDrag(el, ing.id);
+
+            el.addEventListener('click', (e) => {
+                // Si presionó el basurero en el banco de disponibles, eliminar ingrediente
+                if (e.target.closest('.delete-ing-btn')) {
+                    e.stopPropagation();
+                    el.classList.add('animate-bounce-out');
+                    setTimeout(() => deleteIngredient(ing.id), 180);
+                    return;
+                }
+
+                // Si está dentro de la columna de un amigo: clic directo lo devuelve al banco con animación y sonido
+                if (isInsideColumn) {
+                    el.classList.add('animate-bounce-out');
+                    setTimeout(() => assignIngredient(ing.id, 'available'), 180);
+                    return;
+                }
+
+                // Si está en el banco de disponibles: clic directo lo asigna al usuario activo en el header
+                if (state.currentUser) {
+                    const rect = el.getBoundingClientRect();
+                    assignIngredient(ing.id, state.currentUser.id, rect.left + rect.width / 2, rect.top);
                 }
             });
-            aplicarFiltrosKanban(); 
+
+            return el;
         }
 
-        function actualizarEstadoKanban(id, nuevoEstado) { const capitulo = DB.capitulos.find(c => c.ID == id); if(capitulo) { capitulo.Estado_Kanban = nuevoEstado; fetchAPI("saveCapitulo", capitulo); } }
+        function setupTouchDrag(el, ingId) {
+            let clone = null;
+            let startX = 0, startY = 0;
+            let isDraggingTouch = false;
 
-        function nuevoCapitulo() {
-            capituloActivoId = null; capituloActivoFileId = null; document.getElementById('capitulo-titulo').value = ''; quill.root.innerHTML = ''; etiquetasActuales = [];
-            renderizarEtiquetas(); navegar('vista-editor'); cambiarTabEditor('tab-etiquetas', document.querySelector('.side-tab'));
-        }
+            el.addEventListener('touchstart', (e) => {
+                if (e.target.closest('.return-btn')) return;
+                const touch = e.touches[0];
+                startX = touch.clientX;
+                startY = touch.clientY;
+                isDraggingTouch = false;
+            }, { passive: true });
 
-        async function abrirEditor(id) {
-            const capitulo = DB.capitulos.find(c => c.ID == id); if(!capitulo) return;
-            capituloActivoId = capitulo.ID; capituloActivoFileId = capitulo.Contenido_HTML; document.getElementById('capitulo-titulo').value = capitulo.Titulo;
-            try { etiquetasActuales = capitulo.Etiquetas_JSON ? JSON.parse(capitulo.Etiquetas_JSON) : []; } catch(e) { etiquetasActuales = []; }
-            renderizarEtiquetas(); navegar('vista-editor'); cambiarTabEditor('tab-etiquetas', document.querySelector('.side-tab'));
+            el.addEventListener('touchmove', (e) => {
+                const touch = e.touches[0];
+                const dx = Math.abs(touch.clientX - startX);
+                const dy = Math.abs(touch.clientY - startY);
 
-            quill.root.innerHTML = '<p style="color:var(--text-muted); font-style:italic; text-align:center;">⏳ Descargando manuscrito...</p>'; quill.disable();
-            const htmlReal = await fetchAPI("getCapituloContent", { fileId: capituloActivoFileId }); quill.root.innerHTML = htmlReal || ''; quill.enable();
-        }
+                if (!isDraggingTouch && (dx > 10 || dy > 10)) {
+                    isDraggingTouch = true;
+                    state.isDragging = true;
+                    clone = el.cloneNode(true);
+                    clone.style.position = 'fixed';
+                    clone.style.pointerEvents = 'none';
+                    clone.style.zIndex = '9999';
+                    clone.style.opacity = '0.92';
+                    clone.style.transform = 'scale(1.08) rotate(4deg)';
+                    clone.style.boxShadow = '10px 10px 0px #1E1B18';
+                    document.body.appendChild(clone);
+                    el.style.opacity = '0.4';
+                }
 
-        async function guardarCapituloActual() {
-            const btn = document.getElementById('btn-save-cap'); btn.textContent = "Guardando..."; btn.disabled = true;
-            const capituloData = { ID: capituloActivoId || "", Titulo: document.getElementById('capitulo-titulo').value, Contenido_HTML: capituloActivoFileId || "", Raw_HTML: quill.root.innerHTML, Estado_Kanban: capituloActivoId ? undefined : "Ideas", Etiquetas_JSON: JSON.stringify(etiquetasActuales) };
-            const exito = await fetchAPI("saveCapitulo", capituloData);
-            if(exito) { await cargarDatosIniciales(); navegar('vista-kanban'); }
-            btn.textContent = "💾 Guardar"; btn.disabled = false;
-        }
+                if (isDraggingTouch && clone) {
+                    e.preventDefault();
+                    clone.style.left = `${touch.clientX - clone.offsetWidth / 2}px`;
+                    clone.style.top = `${touch.clientY - clone.offsetHeight / 2}px`;
 
-        function seleccionarCategoriaWB(categoria, btnElement = null) {
-            categoriaActivaWB = categoria; document.querySelectorAll('.wb-tab').forEach(t => t.classList.remove('active'));
-            if(btnElement) btnElement.classList.add('active'); else { const tab = document.querySelector(`.wb-tab[onclick*="'${categoria}'"]`); if(tab) tab.classList.add('active'); }
-            document.getElementById('wb-titulo-categoria').textContent = categoria; document.getElementById('wb-formulario').style.display = 'none'; renderizarListaWB();
-        }
+                    document.querySelectorAll('.drop-zone').forEach(zone => {
+                        const rect = zone.getBoundingClientRect();
+                        if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
+                            touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+                            zone.classList.add('drag-over');
+                        } else {
+                            zone.classList.remove('drag-over');
+                        }
+                    });
+                }
+            }, { passive: false });
 
-        function renderizarListaWB() {
-            const lista = document.getElementById('wb-lista'); lista.innerHTML = ''; let datos = [];
-            if(categoriaActivaWB === 'Personajes') datos = DB.personajes; else if(categoriaActivaWB === 'Almas') datos = DB.almas; else if(categoriaActivaWB === 'Epoca') datos = DB.lineaTiempo; else datos = DB.enciclopedia.filter(e => e.Categoria === categoriaActivaWB);
-            datos.forEach(item => {
-                const li = document.createElement('li'); const nombre = item.Nombre || item.Titulo || 'Sin nombre';
-                li.innerHTML = `<span><strong style="color:var(--text-main); font-size:1.05rem;">${nombre}</strong> ${item.Epoca ? `<span style="color:var(--accent); font-size:0.85rem; margin-left:0.5rem; font-weight:600;">(${item.Epoca})</span>` : ''}</span><button onclick="editarEntidad('${item.ID}')">✏️</button>`;
-                lista.appendChild(li);
-            });
-        }
+            el.addEventListener('touchend', (e) => {
+                if (isDraggingTouch && clone) {
+                    const touch = e.changedTouches[0];
+                    clone.remove();
+                    clone = null;
+                    el.style.opacity = '1';
+                    state.isDragging = false;
 
-        function nuevaEntidad() {
-            document.getElementById('wb-id').value = ''; document.getElementById('wb-nombre').value = ''; document.getElementById('wb-descripcion').value = '';
-            const extra = document.getElementById('wb-extra'); const selectAlma = document.getElementById('wb-alma'); const inputApodos = document.getElementById('wb-apodos');
-            extra.style.display = 'none'; selectAlma.style.display = 'none'; inputApodos.style.display = 'none';
-            if(categoriaActivaWB === 'Personajes') { extra.style.display = 'block'; extra.placeholder = 'Época / Año (Ej. 1800)'; extra.value = ''; selectAlma.style.display = 'block'; llenarSelectAlmas(); selectAlma.value = ''; inputApodos.style.display = 'block'; inputApodos.value = ''; } 
-            else if(categoriaActivaWB === 'Epoca') { extra.style.display = 'block'; extra.placeholder = 'Año Cronológico (Ej. 1920)'; extra.value = ''; }
-            document.getElementById('wb-formulario').style.display = 'flex';
-        }
+                    let targetZone = null;
+                    document.querySelectorAll('.drop-zone').forEach(zone => {
+                        zone.classList.remove('drag-over');
+                        const rect = zone.getBoundingClientRect();
+                        if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
+                            touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+                            targetZone = zone;
+                        }
+                    });
 
-        function llenarSelectAlmas() {
-            const select = document.getElementById('wb-alma'); select.innerHTML = '<option value="">-- Vincular a un Linaje (Opcional) --</option>';
-            DB.almas.forEach(alma => { const opt = document.createElement('option'); opt.value = alma.ID; opt.textContent = alma.Nombre; select.appendChild(opt); });
-        }
-
-        function editarEntidad(id) {
-            nuevaEntidad(); let item;
-            if(categoriaActivaWB === 'Personajes') item = DB.personajes.find(i => i.ID == id); else if(categoriaActivaWB === 'Almas') item = DB.almas.find(i => i.ID == id); else if(categoriaActivaWB === 'Epoca') item = DB.lineaTiempo.find(i => i.ID == id); else item = DB.enciclopedia.find(i => i.ID == id);
-            if(!item) return;
-            document.getElementById('wb-id').value = item.ID; document.getElementById('wb-nombre').value = item.Nombre || item.Titulo; document.getElementById('wb-descripcion').value = item.Biografia || item.Descripcion || '';
-            if(categoriaActivaWB === 'Personajes') { document.getElementById('wb-extra').value = item.Epoca || ''; document.getElementById('wb-alma').value = item.Alma_ID || ''; document.getElementById('wb-apodos').value = item.Apodos || ''; } 
-            else if(categoriaActivaWB === 'Epoca') { document.getElementById('wb-extra').value = item.Epoca || ''; }
-        }
-
-        async function guardarEntidad() {
-            const btn = document.getElementById('btn-save-wb'); btn.textContent = 'Guardando...'; btn.disabled = true;
-            const itemData = { ID: document.getElementById('wb-id').value }; let sheetName = "";
-            if(categoriaActivaWB === 'Personajes') { sheetName = "Personajes"; itemData.Nombre = document.getElementById('wb-nombre').value; itemData.Biografia = document.getElementById('wb-descripcion').value; itemData.Epoca = document.getElementById('wb-extra').value; itemData.Alma_ID = document.getElementById('wb-alma').value; itemData.Apodos = document.getElementById('wb-apodos').value; } 
-            else if (categoriaActivaWB === 'Almas') { sheetName = "Almas"; itemData.Nombre = document.getElementById('wb-nombre').value; itemData.Descripcion = document.getElementById('wb-descripcion').value; } 
-            else if(categoriaActivaWB === 'Epoca') { sheetName = "Linea_Tiempo"; itemData.Titulo = document.getElementById('wb-nombre').value; itemData.Descripcion = document.getElementById('wb-descripcion').value; itemData.Epoca = document.getElementById('wb-extra').value; } 
-            else { sheetName = "Enciclopedia"; itemData.Nombre = document.getElementById('wb-nombre').value; itemData.Descripcion = document.getElementById('wb-descripcion').value; itemData.Categoria = categoriaActivaWB; }
-            const exito = await fetchAPI("saveEntidad", { sheet: sheetName, item: itemData });
-            if(exito) { await cargarDatosIniciales(); seleccionarCategoriaWB(categoriaActivaWB); }
-            btn.textContent = 'Guardar'; btn.disabled = false;
-        }
-        function cancelarEdicion() { document.getElementById('wb-formulario').style.display = 'none'; }
-
-        function renderizarIndice() {
-            const container = document.getElementById('indice-lista'); container.innerHTML = '';
-            let finalizados = DB.capitulos.filter(c => c.Estado_Kanban === 'Finalizado'); finalizados.sort((a, b) => (Number(a.Orden) || 0) - (Number(b.Orden) || 0));
-            if(finalizados.length === 0) { container.innerHTML = '<p style="color:var(--text-muted); text-align:center;">No hay capítulos finalizados aún.</p>'; return; }
-            finalizados.forEach(cap => {
-                const li = document.createElement('li'); li.setAttribute('data-id', cap.ID);
-                li.innerHTML = `<span><strong style="color:var(--primary); font-size:1.1rem;">${cap.Titulo || 'Sin título'}</strong></span> <span style="color:#cbd5e1; font-size:1.5rem;">≡</span>`; container.appendChild(li);
-            });
-            new Sortable(container, { animation: 150, onEnd: function() { const items = container.querySelectorAll('li'); items.forEach((item, index) => { const cap = DB.capitulos.find(c => c.ID == item.getAttribute('data-id')); if(cap) cap.Orden = index + 1; }); }});
-        }
-
-        async function guardarOrdenIndice() {
-            const btn = document.getElementById('btn-save-order'); btn.textContent = 'Guardando...'; btn.disabled = true;
-            const finalizados = DB.capitulos.filter(c => c.Estado_Kanban === 'Finalizado'); for(let cap of finalizados) { await fetchAPI("saveCapitulo", cap); }
-            alert("Orden guardado en la nube con éxito."); btn.textContent = 'Guardar Orden'; btn.disabled = false;
-        }
-
-        async function exportarLibro() {
-            const btn = document.getElementById('btn-exportar'); btn.textContent = 'Compilando...'; btn.disabled = true;
-            let finalizados = DB.capitulos.filter(c => c.Estado_Kanban === 'Finalizado'); finalizados.sort((a, b) => (Number(a.Orden) || 0) - (Number(b.Orden) || 0));
-            let htmlContent = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Manuscrito</title><style>body { font-family: 'Georgia', serif; line-height: 1.8; max-width: 700px; margin: 40px auto; padding: 20px; color: #111; font-size: 18px;} h1 { text-align: center; page-break-before: always; margin-top: 3em; margin-bottom: 1.5em; font-size: 2em; text-transform: uppercase; letter-spacing: 2px;} p { text-indent: 1.5em; margin-bottom: 0.5em; text-align: justify; } .capitulo-content { margin-bottom: 4em; }</style></head><body>`;
-            for(let cap of finalizados) { htmlContent += `<h1>${cap.Titulo || 'Capítulo'}</h1><div class="capitulo-content">`; let text = cap.Contenido_HTML; if(text && text.length > 20 && !text.includes('<')) text = await fetchAPI("getCapituloContent", { fileId: text }); htmlContent += `${text || ''}</div>`; }
-            htmlContent += `</body></html>`;
-            const blob = new Blob([htmlContent], { type: 'text/html' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'Manuscrito_Compilado.html'; a.click(); URL.revokeObjectURL(url); btn.textContent = '📚 Exportar HTML'; btn.disabled = false;
-        }
-
-        function renderizarLineaTiempo() {
-            const contenedor = document.getElementById('timeline-render'); contenedor.innerHTML = '';
-            const eventos = [...DB.lineaTiempo].sort((a, b) => (a.Epoca || "").localeCompare(b.Epoca || ""));
-            if(eventos.length === 0) { contenedor.innerHTML = '<p style="text-align:center; color:var(--text-muted);">No hay eventos. Crea épocas en el Worldbuilding.</p>'; return; }
-            eventos.forEach(ev => {
-                const item = document.createElement('div'); item.className = 'timeline-item';
-                item.innerHTML = `<div class="timeline-content"><span class="timeline-epoch">${ev.Epoca}</span><h3 style="font-size:1.2rem;">${ev.Titulo}</h3><p style="color:var(--text-muted); font-size:0.95rem; margin-top:0.5rem;">${ev.Descripcion || ''}</p></div>`;
-                contenedor.appendChild(item);
-            });
-        }
-
-        function cambiarTabEditor(idTab, btnElement) {
-            document.querySelectorAll('.side-content').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.side-tab').forEach(el => { el.style.color = 'var(--text-muted)'; el.style.borderColor = 'transparent'; el.classList.remove('active');});
-            document.getElementById(idTab).style.display = 'block'; btnElement.style.color = 'var(--primary)'; btnElement.style.borderColor = 'var(--primary)'; btnElement.classList.add('active');
-        }
-
-        function calcularAnaliticas() {
-            const panel = document.getElementById('panel-metricas'); panel.innerHTML = '<p style="text-align:center; color:var(--text-muted);">Analizando texto...</p>';
-            setTimeout(() => {
-                const text = quill.getText().trim(); const wordCount = text.length > 0 ? text.split(/\s+/).length : 0; const readingTime = Math.ceil(wordCount / 200); 
-                const menciones = [];
-                DB.personajes.forEach(p => {
-                    let count = 0; const namesToSearch = [p.Nombre]; if(p.Apodos) p.Apodos.split(',').forEach(ap => namesToSearch.push(ap.trim()));
-                    namesToSearch.forEach(name => { if(!name) return; const regex = new RegExp("\\b" + name + "\\b", "gi"); const matches = text.match(regex); if(matches) count += matches.length; });
-                    if(count > 0) menciones.push({ nombre: p.Nombre, count });
-                });
-                menciones.sort((a,b) => b.count - a.count); 
-                const stopWords = new Set(["el","la","los","las","un","una","unos","unas","y","e","o","u","de","del","a","al","en","por","para","con","sin","sobre","tras","su","sus","mi","mis","tu","tus","que","qué","como","cómo","pero","mas","más","este","esta","estos","estas","ese","esa","esos","esas","aquel","aquella","se","me","te","le","les","nos","os","lo","las","ya","muy","mucho","poco","todo","nada","si","sí","no","ni","porque","cuando","donde","quien","quién","fue","era","es","son","soy","eres","ha","han","he","hay","había","tener","tenía","él","ella","ellos","ellas"]);
-                const words = text.toLowerCase().match(/\b[a-záéíóúñ]{4,}\b/g) || []; const freq = {}; words.forEach(w => { if(!stopWords.has(w)) freq[w] = (freq[w] || 0) + 1; });
-                const topWords = Object.entries(freq).sort((a,b) => b[1] - a[1]).slice(0, 5);
-
-                let html = `<div style="background:#f8fafc; padding:1.2rem; border-radius:12px; border:1px solid var(--border); box-shadow:var(--shadow-sm);"><h4 style="color:var(--text-main); margin-bottom:0.8rem; font-size:1rem; border-bottom:1px solid var(--border); padding-bottom:0.5rem;">Resumen de Lectura</h4><div style="display:flex; justify-content:space-between; font-weight:600; color:var(--primary);"><span>📝 ${wordCount} Palabras</span><span>⏱️ ~${readingTime} min</span></div></div>`;
-                if(menciones.length > 0) { html += `<div style="background:#f8fafc; padding:1.2rem; border-radius:12px; border:1px solid var(--border); box-shadow:var(--shadow-sm); margin-top:1rem;"><h4 style="color:var(--text-main); margin-bottom:0.8rem; font-size:1rem; border-bottom:1px solid var(--border); padding-bottom:0.5rem;">Personajes en Escena</h4><ul style="list-style:none; padding:0; font-size:0.95rem;">`; menciones.forEach(m => { html += `<li style="display:flex; justify-content:space-between; padding:0.4rem 0; border-bottom:1px dashed var(--border);"><span>👤 ${m.nombre}</span> <span style="font-weight:700; color:var(--accent);">${m.count}</span></li>`; }); html += `</ul></div>`; }
-                if(topWords.length > 0) { html += `<div style="background:#f8fafc; padding:1.2rem; border-radius:12px; border:1px solid var(--border); box-shadow:var(--shadow-sm); margin-top:1rem;"><h4 style="color:var(--text-main); margin-bottom:0.8rem; font-size:1rem; border-bottom:1px solid var(--border); padding-bottom:0.5rem;">Palabras Frecuentes</h4><ul style="list-style:none; padding:0; font-size:0.95rem;">`; topWords.forEach(w => { html += `<li style="display:flex; justify-content:space-between; padding:0.4rem 0; border-bottom:1px dashed var(--border);"><span style="text-transform:capitalize;">"${w[0]}"</span> <span style="font-weight:700; color:var(--text-muted);">${w[1]}</span></li>`; }); html += `</ul></div>`; }
-                panel.innerHTML = html;
-            }, 500); 
-        }
-
-        function renderizarGrafo() {
-            const nodes = []; const edges = []; const addedEntities = new Set();
-            DB.capitulos.forEach(cap => {
-                const capId = "cap_" + cap.ID; nodes.push({ id: capId, label: cap.Titulo || 'Capítulo', shape: 'box', color: '#cbd5e1', font: {color: '#1e293b', bold: true}, shadow: true });
-                let tags = []; try { tags = cap.Etiquetas_JSON ? JSON.parse(cap.Etiquetas_JSON) : []; } catch(e){}
-                tags.forEach(tag => {
-                    const tagId = tag.categoria + "_" + tag.entidad;
-                    if(!addedEntities.has(tagId)) {
-                        let color = '#f1f5f9'; if(tag.categoria === 'Personaje') color = '#dbeafe'; if(tag.categoria === 'Lugar') color = '#dcfce7'; if(tag.categoria === 'Trama') color = '#f3e8ff'; if(tag.categoria === 'Epoca') color = '#ffedd5';
-                        nodes.push({ id: tagId, label: tag.entidad, shape: 'dot', size: 16, color: color, font: {color: '#334155', bold:true}, shadow: true }); addedEntities.add(tagId);
+                    if (targetZone && targetZone.dataset.owner) {
+                        assignIngredient(ingId, targetZone.dataset.owner, touch.clientX, touch.clientY);
                     }
-                    edges.push({ from: capId, to: tagId, color: {color: '#cbd5e1', highlight: '#4f46e5'}, width: 2 });
-                });
+                    isDraggingTouch = false;
+                }
             });
-            const container = document.getElementById('network-container'); const data = { nodes: nodes, edges: edges };
-            const options = { physics: { barnesHut: { springLength: 150, gravitationalConstant: -4000 }, stabilization: true }, interaction: { hover: true, tooltipDelay: 200, zoomView: true } };
-            new vis.Network(container, data, options);
         }
 
-        window.onload = () => { if(document.getElementById('pin-input').value) cargarDatosIniciales(); };
+        function bindDropZoneEvents(zoneEl) {
+            zoneEl.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                zoneEl.classList.add('drag-over');
+            });
+
+            zoneEl.addEventListener('dragleave', (e) => {
+                if (!zoneEl.contains(e.relatedTarget)) {
+                    zoneEl.classList.remove('drag-over');
+                }
+            });
+
+            zoneEl.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zoneEl.classList.remove('drag-over');
+                const ingId = e.dataTransfer.getData('text/plain');
+                const targetOwner = zoneEl.dataset.owner;
+                if (ingId && targetOwner) {
+                    assignIngredient(ingId, targetOwner, e.clientX, e.clientY);
+                }
+            });
+        }
+
+        function renderBoard() {
+            const allIngredients = Object.values(state.ingredients).sort((a, b) => (a.order || 0) - (b.order || 0));
+            const availableIngs = allIngredients.filter(i => i.ownerId === 'available');
+            const assignedIngs = allIngredients.filter(i => i.ownerId !== 'available');
+
+            // 1. Renderizar Pool de Disponibles
+            const poolContainer = document.getElementById('availableTagsContainer');
+            poolContainer.innerHTML = '';
+            document.getElementById('availableCountBadge').textContent = availableIngs.length;
+
+            if (availableIngs.length === 0) {
+                poolContainer.innerHTML = `
+                    <div class="w-full py-4 text-center font-display font-bold text-paltaDark text-base">
+                        🎉 ¡Todos los ingredientes están repartidos! Agrega más si falta algo.
+                    </div>
+                `;
+            } else {
+                availableIngs.forEach(ing => {
+                    poolContainer.appendChild(createIngredientTagElement(ing, false));
+                });
+            }
+
+            // 2. Actualizar Barra de Progreso
+            const total = allIngredients.length || 1;
+            const pct = Math.min(100, Math.round((assignedIngs.length / total) * 100));
+            document.getElementById('progressBar').style.width = `${pct}%`;
+            document.getElementById('progressText').textContent = `${pct}% (${assignedIngs.length}/${total})`;
+
+            // 3. Renderizar Columnas de Participantes (Marco, Maik, Sami y agregados)
+            const columnsContainer = document.getElementById('kanbanColumnsContainer');
+            columnsContainer.innerHTML = '';
+
+            const participantList = Object.values(state.participants).sort((a, b) => {
+                return (a.joinedAt || 0) - (b.joinedAt || 0);
+            });
+
+            document.getElementById('participantsCountBadge').textContent = participantList.length;
+
+            participantList.forEach(person => {
+                const isMe = state.currentUser && person.id === state.currentUser.id;
+                const colorTheme = CARD_COLORS.find(c => c.id === person.color) || CARD_COLORS[1];
+                const personItems = allIngredients.filter(i => i.ownerId === person.id);
+
+                const col = document.createElement('div');
+                col.dataset.owner = person.id;
+                col.className = `drop-zone flex flex-col rounded-3xl border-4 border-tinta shadow-brutal overflow-hidden min-h-[320px] ${colorTheme.bg} ${isMe ? 'ring-4 ring-mango/70' : ''}`;
+
+                col.innerHTML = `
+                    <!-- Cabecera de la Columna -->
+                    <div class="${colorTheme.header} ${colorTheme.text} px-4 py-3 border-b-4 border-tinta flex items-center justify-between">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-white border-2 border-tinta flex items-center justify-center text-xl shadow-brutal-sm shrink-0">
+                                ${person.avatar}
+                            </span>
+                            <div class="truncate">
+                                <div class="flex items-center gap-1.5">
+                                    <h3 class="font-display font-bold text-lg truncate">${escapeHtml(person.name)}</h3>
+                                    ${isMe ? '<span class="px-1.5 py-0.5 text-[10px] font-extrabold uppercase bg-tinta text-mango rounded-md">Tú</span>' : ''}
+                                </div>
+                                <p class="text-[11px] font-bold opacity-85">
+                                    ${personItems.length === 0 ? 'Sin aportes aún' : `${personItems.length} ${personItems.length === 1 ? 'aporte' : 'aportes'}`}
+                                </p>
+                            </div>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-white text-tinta border-2 border-tinta font-display font-bold text-sm flex items-center justify-center shadow-brutal-sm shrink-0">
+                            ${personItems.length}
+                        </span>
+                    </div>
+
+                    <!-- Cuerpo / Lista de Ingredientes Asignados -->
+                    <div class="col-items flex-1 p-3.5 flex flex-col gap-2.5">
+                        ${personItems.length === 0 ? `
+                            <div class="flex-1 flex flex-col items-center justify-center text-center p-4 border-2 border-dashed border-tinta/25 rounded-2xl text-tinta/50">
+                                <span class="text-3xl mb-1">👇</span>
+                                <p class="text-xs font-bold">Arrastra ingredientes aquí${isMe ? ' o tócalos arriba' : ''}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Pie de Columna con Botón Copiar Aportes -->
+                    <div class="px-3.5 pb-3.5 pt-1">
+                        <button 
+                            type="button" 
+                            class="copy-person-btn w-full py-2 px-3 bg-white hover:bg-amber-50 text-tinta font-display font-bold text-xs border-3 border-tinta rounded-xl shadow-brutal-sm btn-brutal flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                            <span>📋</span>
+                            <span>Copiar aportes</span>
+                        </button>
+                    </div>
+                `;
+
+                const itemsWrapper = col.querySelector('.col-items');
+                personItems.forEach(item => {
+                    const tagEl = createIngredientTagElement(item, true);
+                    tagEl.classList.remove('inline-flex');
+                    tagEl.classList.add('flex', 'justify-between', 'w-full');
+                    itemsWrapper.appendChild(tagEl);
+                });
+
+                const copyBtn = col.querySelector('.copy-person-btn');
+                copyBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    copyPersonContributions(person.id, copyBtn);
+                });
+
+                bindDropZoneEvents(col);
+                columnsContainer.appendChild(col);
+            });
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function openAddFriendModal() {
+            const modal = document.getElementById('addFriendModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('friendNameInput').focus();
+        }
+
+        function closeAddFriendModal() {
+            const modal = document.getElementById('addFriendModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // -------------------- INICIALIZACIÓN Y EVENTOS --------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            loadInitialState();
+            renderPickers();
+            renderBoard();
+            bindDropZoneEvents(document.getElementById('availablePoolZone'));
+            startGasPolling();
+
+            // Abrir / Cerrar Modal Agregar Amig@
+            document.getElementById('openAddFriendBtn').addEventListener('click', openAddFriendModal);
+            document.getElementById('quickAddFriendInlineBtn').addEventListener('click', openAddFriendModal);
+            document.getElementById('closeAddFriendModal').addEventListener('click', closeAddFriendModal);
+
+            document.getElementById('addFriendForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const input = document.getElementById('friendNameInput');
+                const name = input.value.trim();
+                if (!name) return;
+
+                const existing = Object.values(state.participants).find(
+                    p => p.name.toLowerCase() === name.toLowerCase()
+                );
+                if (existing) {
+                    showToast(`${existing.name} ya está en el tablero`, existing.avatar);
+                    closeAddFriendModal();
+                    return;
+                }
+
+                const newFriend = {
+                    id: 'user_' + Date.now() + '_' + Math.random().toString(36).substring(2, 5),
+                    name,
+                    avatar: state.friendAvatar,
+                    color: state.friendColor,
+                    joinedAt: Date.now()
+                };
+
+                input.value = '';
+                closeAddFriendModal();
+                playSound('add');
+                triggerConfettiBurst(0.65, 0.4);
+                await addOrUpdateParticipant(newFriend, true);
+                showToast(`¡Se sumó ${newFriend.name} al tablero!`, newFriend.avatar);
+            });
+
+            // Agregar nuevo ingrediente
+            document.getElementById('addIngredientForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const input = document.getElementById('newIngredientInput');
+                const val = input.value.trim();
+                if (!val) return;
+                input.value = '';
+                await createNewIngredient(val);
+            });
+
+            // Botón Mute/Unmute
+            document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+                state.soundEnabled = !state.soundEnabled;
+                e.currentTarget.textContent = state.soundEnabled ? '🔊' : '🔇';
+                showToast(state.soundEnabled ? 'Sonidos activados' : 'Sonidos silenciados', state.soundEnabled ? '🔊' : '🔇');
+            });
+
+            // Liberar todos los ingredientes
+            document.getElementById('resetDemoBtn').addEventListener('click', async () => {
+                for (const ing of Object.values(state.ingredients)) {
+                    ing.ownerId = 'available';
+                }
+                saveLocalSnapshot();
+                renderBoard();
+                playSound('return');
+                showToast('Todos los ingredientes volvieron al banco', '🔄');
+                await postToGas({ action: 'reset_all', ingredients: state.ingredients });
+            });
+        });
     </script>
 </body>
 </html>
