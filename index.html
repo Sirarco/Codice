@@ -1,1355 +1,1760 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fajita Party Kanban 🌮✨</title>
-    <!-- Google Fonts: Fredoka (festiva y redondeada) & Plus Jakarta Sans (limpia y moderna) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Canvas Confetti para explosiones festivas -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        display: ['Fredoka', 'sans-serif'],
-                        sans: ['Plus Jakarta Sans', 'sans-serif'],
-                    },
-                    colors: {
-                        crema: '#FFFBF2',
-                        palta: '#58CC02',
-                        paltaDark: '#46A302',
-                        salsa: '#FF4B4B',
-                        salsaDark: '#D93838',
-                        mango: '#FFB800',
-                        mangoDark: '#E5A500',
-                        tinta: '#1E1B18',
-                        morado: '#A855F7',
-                        turquesa: '#06B6D4'
-                    },
-                    boxShadow: {
-                        'brutal': '4px 4px 0px 0px #1E1B18',
-                        'brutal-sm': '2px 2px 0px 0px #1E1B18',
-                        'brutal-lg': '8px 8px 0px 0px #1E1B18',
-                    }
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#E8F1EC" />
+  <title>Portal Copropiedad Sector 1 VSCG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            sage: {
+              50: '#F4F8F6',
+              100: '#E5EFEA',
+              200: '#CCE0D6',
+              300: '#A5C8B7',
+              500: '#5D937B',
+              600: '#497863',
+              700: '#3B6150',
+            },
+            slatepastel: {
+              50: '#F5F7FA',
+              100: '#EBF0F5',
+              200: '#D6E0EB',
+              500: '#647D96',
+              600: '#4E657C',
+              700: '#3B4D5E',
+            },
+            sand: {
+              50: '#FAF9F6',
+              100: '#F3F0EA',
+              200: '#E6E0D6',
             }
+          }
         }
-    </script>
-
-    <style>
-        body {
-            background-color: #FFFBF2;
-            background-image: 
-                radial-gradient(#FFB80033 2px, transparent 2px),
-                radial-gradient(#58CC0222 2px, #FFFBF2 2px);
-            background-size: 40px 40px;
-            background-position: 0 0, 20px 20px;
-            color: #1E1B18;
-            overflow-x: hidden;
-            user-select: none;
-        }
-
-        /* Animaciones elásticas y de impacto */
-        @keyframes popIn {
-            0% { transform: scale(0.4) rotate(-6deg); opacity: 0; }
-            70% { transform: scale(1.08) rotate(2deg); opacity: 1; }
-            100% { transform: scale(1) rotate(0deg); opacity: 1; }
-        }
-
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-6px) rotate(3deg); }
-        }
-
-        @keyframes bounceOutPop {
-            0% { transform: scale(1); opacity: 1; }
-            40% { transform: scale(1.14) rotate(-4deg); opacity: 0.9; }
-            100% { transform: scale(0.3) translateY(-14px); opacity: 0; }
-        }
-
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(88, 204, 2, 0.7); }
-            50% { box-shadow: 0 0 0 8px rgba(88, 204, 2, 0); }
-        }
-
-        .animate-pop-in {
-            animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-        }
-
-        .animate-bounce-out {
-            animation: bounceOutPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-            pointer-events: none;
-        }
-
-        .animate-float {
-            animation: floatSlow 3.5s ease-in-out infinite;
-        }
-
-        .live-dot {
-            animation: pulseGlow 2s infinite;
-        }
-
-        /* Estilos de tarjetas arrastrables (Tags) */
-        .ingredient-tag {
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
-            touch-action: none;
-        }
-
-        .ingredient-tag:hover {
-            transform: translateY(-3px) rotate(-1.5deg) scale(1.03);
-            box-shadow: 6px 6px 0px 0px #1E1B18;
-        }
-
-        .ingredient-tag:active {
-            transform: scale(0.96);
-        }
-
-        .ingredient-tag.dragging {
-            opacity: 0.85;
-            transform: scale(1.08) rotate(5deg) !important;
-            box-shadow: 10px 10px 0px 0px #1E1B18 !important;
-            z-index: 9999;
-            cursor: grabbing;
-        }
-
-        /* Zona de soltado activa */
-        .drop-zone {
-            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .drop-zone.drag-over {
-            transform: scale(1.02);
-            background-color: #FEF9C3 !important;
-            border-color: #FF4B4B !important;
-            border-style: dashed !important;
-            box-shadow: 8px 8px 0px 0px #FF4B4B;
-        }
-
-        /* Scrollbar personalizada */
-        ::-webkit-scrollbar {
-            height: 10px;
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #F3EAD8;
-            border-radius: 999px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1E1B18;
-            border-radius: 999px;
-            border: 2px solid #F3EAD8;
-        }
-
-        /* Botón neo-brutalista */
-        .btn-brutal {
-            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
-        }
-        .btn-brutal:hover {
-            transform: translate(-2px, -2px);
-            box-shadow: 6px 6px 0px 0px #1E1B18;
-        }
-        .btn-brutal:active {
-            transform: translate(2px, 2px);
-            box-shadow: 1px 1px 0px 0px #1E1B18;
-        }
-    </style>
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #2D3748;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .sheet-grid th, .sheet-grid td {
+      border: 1px solid #E2E8F0;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.25); }
+    }
+    .dot-live {
+      animation: pulseDot 2.2s infinite ease-in-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: slideUp 0.28s ease-out forwards;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-200 selection:text-sage-700">
 
-    <!-- ==================== HEADER PRINCIPAL ==================== -->
-    <header class="sticky top-0 z-30 bg-crema/95 backdrop-blur-md border-b-4 border-tinta px-4 py-3 shadow-sm">
-        <div class="max-w-7xl mx-auto flex flex-col gap-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <!-- Logo y Estado En Vivo -->
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-mango border-3 border-tinta shadow-brutal-sm flex items-center justify-center text-2xl animate-float">
-                        🌮
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="font-display text-xl sm:text-2xl font-bold leading-none">Fajita Party</h1>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-palta/20 text-paltaDark border-2 border-paltaDark">
-                                <span class="w-2 h-2 rounded-full bg-palta live-dot"></span>
-                                <span id="connectionStatusText">MODO LOCAL</span>
-                            </span>
-                        </div>
-                        <p class="text-xs font-semibold text-tinta/70 hidden sm:block">Elige tu nombre, toca ingredientes para sumarlos o tócalos en tu lista para quitarlos</p>
-                    </div>
-                </div>
+  <!-- Barra de sincronización superior (Loader GAS) -->
+  <div id="gas-progress-bar" class="fixed top-0 left-0 right-0 h-1 bg-transparent z-50 pointer-events-none overflow-hidden">
+    <div id="gas-progress-fill" class="h-full bg-sage-500 w-0 transition-all duration-300"></div>
+  </div>
 
-                <!-- Barra de Progreso de Completitud de las Fajitas -->
-                <div class="flex-1 max-w-md min-w-[200px] bg-white border-3 border-tinta rounded-2xl px-3.5 py-2 shadow-brutal-sm">
-                    <div class="flex justify-between items-center text-xs font-extrabold mb-1">
-                        <span class="flex items-center gap-1">🔥 Nivel Fajitas Listas</span>
-                        <span id="progressText" class="text-salsa font-display text-sm">0%</span>
-                    </div>
-                    <div class="w-full h-3.5 bg-amber-100 rounded-full border-2 border-tinta overflow-hidden p-0.5">
-                        <div id="progressBar" class="h-full bg-gradient-to-r from-mango via-salsa to-palta rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
-                    </div>
-                </div>
-
-                <!-- Controles Rápidos -->
-                <div class="flex items-center gap-2">
-                    <!-- Botón Agregar Amig@ -->
-                    <button 
-                        id="openAddFriendBtn" 
-                        title="Agregar un nuevo amigo o amiga al tablero"
-                        class="px-3 py-2 bg-turquesa/25 hover:bg-turquesa/40 text-tinta font-bold text-xs sm:text-sm border-3 border-tinta rounded-xl shadow-brutal-sm btn-brutal flex items-center gap-1.5 cursor-pointer"
-                    >
-                        <span>➕</span>
-                        <span>Agregar Amig@</span>
-                    </button>
-
-                    <!-- Botón Sonido Mute/Unmute -->
-                    <button 
-                        id="soundToggleBtn" 
-                        title="Activar/Desactivar sonidos"
-                        class="w-10 h-10 bg-white hover:bg-amber-50 border-3 border-tinta rounded-xl shadow-brutal-sm btn-brutal flex items-center justify-center text-lg cursor-pointer"
-                    >
-                        🔊
-                    </button>
-                </div>
+  <!-- Header Principal -->
+  <header class="glass-header sticky top-0 z-40 border-b border-sand-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      
+      <!-- Identidad de la Copropiedad -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sage-100 border border-sage-200 flex items-center justify-center text-sage-700 shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01M9 12h.01M15 12h.01" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold text-slate-800 tracking-tight">Copropiedad Sector 1 VSCG</h1>
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sage-50 text-sage-700 border border-sage-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-sage-500 dot-live"></span>
+                <span id="gas-status-text">Conectado a Google Sheets (GAS Mock · 380ms)</span>
+              </span>
             </div>
-
-            <!-- Selector Directo de Identidad en el Header -->
-            <div class="flex flex-wrap items-center gap-2 pt-2 border-t-2 border-dashed border-tinta/15">
-                <span class="font-display font-bold text-xs uppercase tracking-wider text-tinta/75 mr-1">
-                    ¿Quién eres?:
-                </span>
-                <div id="headerUserSelector" class="flex flex-wrap items-center gap-2">
-                    <!-- Píldoras de Marco, Maik, Sami y amigos agregados -->
-                </div>
-            </div>
+            <p class="text-xs text-slate-500">Portal Comunitario de Gestión, Transparencia y Comunicación</p>
+          </div>
         </div>
-    </header>
 
-    <!-- ==================== MODAL AGREGAR AMIG@ ==================== -->
-    <div id="addFriendModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-tinta/70 backdrop-blur-sm">
-        <div class="bg-crema border-4 border-tinta rounded-3xl shadow-brutal-lg max-w-sm w-full p-6 relative animate-pop-in">
-            <button type="button" id="closeAddFriendModal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white border-2 border-tinta font-bold flex items-center justify-center hover:bg-salsa hover:text-white cursor-pointer">×</button>
-            <h2 class="font-display text-2xl font-bold mb-1 flex items-center gap-2">
-                <span>🥳</span>
-                <span>Agregar Amig@</span>
-            </h2>
-            <p class="text-xs font-semibold text-tinta/70 mb-4">Crea una nueva columna en el tablero para alguien más.</p>
+        <!-- Botón Login Modal en móvil -->
+        <button onclick="openLoginModal()" class="md:hidden px-3 py-1.5 rounded-lg text-xs font-medium bg-slatepastel-100 text-slatepastel-700 border border-slatepastel-200 hover:bg-slatepastel-200 transition">
+          PIN Acceso
+        </button>
+      </div>
 
-            <form id="addFriendForm" class="space-y-4">
-                <div>
-                    <label class="block font-display font-bold text-xs uppercase tracking-wider mb-1">Nombre del amig@</label>
-                    <input 
-                        type="text" 
-                        id="friendNameInput" 
-                        placeholder="Ej. Cami, Diego, Vale..." 
-                        maxlength="18"
-                        required
-                        autocomplete="off"
-                        class="w-full px-3.5 py-2.5 text-base font-bold bg-white border-3 border-tinta rounded-xl shadow-brutal-sm focus:outline-none focus:ring-3 focus:ring-turquesa"
-                    >
-                </div>
-
-                <div>
-                    <label class="block font-display font-bold text-xs uppercase tracking-wider mb-1.5">Avatar</label>
-                    <div id="friendAvatarPicker" class="grid grid-cols-6 gap-1.5"></div>
-                </div>
-
-                <div>
-                    <label class="block font-display font-bold text-xs uppercase tracking-wider mb-1.5">Color de columna</label>
-                    <div id="friendColorPicker" class="flex gap-1.5"></div>
-                </div>
-
-                <button 
-                    type="submit" 
-                    class="w-full py-3 bg-turquesa text-tinta font-display font-bold text-base border-3 border-tinta rounded-xl shadow-brutal btn-brutal cursor-pointer"
-                >
-                    ➕ Añadir al tablero
-                </button>
-            </form>
+      <!-- Selector rápido de Rol / Usuario (Demo sin fricción) -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center bg-sand-100 border border-sand-200 rounded-xl p-1 text-xs w-full sm:w-auto">
+          <span class="px-2 text-slate-500 font-medium hidden sm:inline">Vista Demo:</span>
+          <select id="quick-user-select" onchange="switchUser(this.value)" class="bg-white text-slate-700 font-semibold rounded-lg px-2.5 py-1.5 border border-sand-200 focus:outline-none focus:ring-2 focus:ring-sage-300 w-full sm:w-auto cursor-pointer">
+            <option value="U-102">🏠 Residente Depto 102 - Carlos Mendoza</option>
+            <option value="U-305">🏠 Residente Depto 305 - Daniela Soto</option>
+            <option value="U-ADM">🛡️ Administradora - Patricia Rojas</option>
+          </select>
         </div>
+
+        <button onclick="openLoginModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white text-slatepastel-700 border border-slatepastel-200 hover:bg-slatepastel-50 transition shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          Login PIN
+        </button>
+      </div>
     </div>
 
-    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 flex flex-col gap-6">
+    <!-- Navegación por Pestañas -->
+    <nav class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar border-t border-sand-100">
+      <button onclick="setActiveTab('noticias')" id="tab-noticias" class="tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-sage-600 text-sage-700 whitespace-nowrap transition">
+        <span>📰</span> Noticias y Comunicados
+      </button>
+      <button onclick="setActiveTab('foro')" id="tab-foro" class="tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        <span>💬</span> Foro Comunitario (Hilos)
+        <span id="badge-foro-count" class="px-1.5 py-0.2 rounded-full text-[11px] bg-slatepastel-100 text-slatepastel-700">0</span>
+      </button>
+      <button onclick="setActiveTab('gastos')" id="tab-gastos" class="tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        <span>💳</span> Estado de Cuenta y Gastos
+      </button>
+      <button onclick="setActiveTab('sheets')" id="tab-sheets" class="tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition">
+        <span>📊</span> Visor Base de Datos (Google Sheets Live)
+      </button>
+    </nav>
+  </header>
 
-        <!-- BANCO DE INGREDIENTES DISPONIBLES + INPUT AGREGAR -->
-        <section 
-            id="availablePoolZone"
-            data-owner="available"
-            class="drop-zone bg-white border-4 border-tinta rounded-3xl p-4 sm:p-5 shadow-brutal relative"
-        >
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
-                <div class="flex items-center gap-2.5">
-                    <span class="text-2xl sm:text-3xl">🛒</span>
-                    <div>
-                        <h2 class="font-display text-lg sm:text-xl font-bold flex items-center gap-2">
-                            Ingredientes Disponibles
-                            <span id="availableCountBadge" class="px-2.5 py-0.5 text-xs font-extrabold bg-mango border-2 border-tinta rounded-full">0</span>
-                        </h2>
-                        <p class="text-xs font-semibold text-tinta/70">
-                            Haz <span class="underline decoration-salsa decoration-2 font-bold">clic en un ingrediente</span> para asignártelo (o usa 🗑️ para quitarlo si no se necesita)
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Formulario Agregar Nuevo Ingrediente -->
-                <form id="addIngredientForm" class="flex items-center gap-2 w-full md:w-auto">
-                    <div class="relative flex-1 md:w-64">
-                        <input 
-                            type="text" 
-                            id="newIngredientInput" 
-                            placeholder="Ej. Nachos, Salsa BBQ, Cervezas..." 
-                            maxlength="32"
-                            autocomplete="off"
-                            class="w-full pl-3.5 pr-3 py-2.5 text-sm font-bold bg-crema border-3 border-tinta rounded-xl focus:outline-none focus:ring-3 focus:ring-palta/50"
-                        >
-                    </div>
-                    <button 
-                        type="submit" 
-                        class="px-4 py-2.5 bg-salsa hover:bg-salsaDark text-white font-display font-bold text-sm border-3 border-tinta rounded-xl shadow-brutal-sm btn-brutal flex items-center gap-1 cursor-pointer shrink-0"
-                    >
-                        <span class="text-base leading-none">+</span>
-                        <span>Agregar</span>
-                    </button>
-                </form>
-            </div>
-
-            <!-- Contenedor de Tags Disponibles -->
-            <div id="availableTagsContainer" class="flex flex-wrap gap-2.5 min-h-[76px] p-2 rounded-2xl bg-crema/70 border-2 border-dashed border-tinta/25">
-                <!-- Los tags se renderizan dinámicamente aquí -->
-            </div>
-        </section>
-
-        <!-- TABLERO KANBAN DE PARTICIPANTES -->
-        <section class="flex-1 flex flex-col">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div class="flex items-center gap-2.5">
-                    <h2 class="font-display text-xl sm:text-2xl font-bold flex items-center gap-2">
-                        <span>👨‍🍳</span>
-                        <span>¿Qué lleva cada uno?</span>
-                        <span id="participantsCountBadge" class="px-2.5 py-0.5 text-xs font-extrabold bg-palta text-white border-2 border-tinta rounded-full">3</span>
-                    </h2>
-                    <span id="syncTickerBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white border-2 border-tinta/20 text-tinta/70">
-                        Modo local
-                    </span>
-                </div>
-                <div class="flex items-center gap-3">
-                    <button 
-                        id="quickAddFriendInlineBtn"
-                        class="px-3 py-1 bg-white hover:bg-turquesa/25 text-tinta font-display font-bold text-xs border-2 border-tinta rounded-xl shadow-brutal-sm btn-brutal cursor-pointer"
-                    >
-                        ➕ Agregar Amig@
-                    </button>
-                    <button 
-                        id="resetDemoBtn"
-                        class="text-xs font-bold text-tinta/60 hover:text-salsa underline cursor-pointer"
-                    >
-                        Liberar ingredientes
-                    </button>
-                </div>
-            </div>
-
-            <!-- Grid / Scroll Horizontal de Columnas por Amigo -->
-            <div id="kanbanColumnsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 pb-8">
-                <!-- Las columnas de Marco, Maik, Sami y amigos se renderizan aquí -->
-            </div>
-        </section>
-    </main>
-
-    <!-- Toast Notification flotante -->
-    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-tinta text-crema border-3 border-mango px-4 py-3 rounded-2xl shadow-brutal flex items-center gap-2.5 font-bold text-sm">
-            <span id="toastIcon" class="text-xl">🌮</span>
-            <span id="toastMessage">¡Ingrediente asignado!</span>
-        </div>
+  <!-- Banner informativo del rol activo -->
+  <div class="bg-sage-50/80 border-b border-sage-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-slate-600">
+        <span id="role-pill" class="px-2 py-0.5 rounded-md font-semibold bg-sage-200/70 text-sage-700">Rol: Copropietario</span>
+        <span id="session-info">Sesión activa: <strong>Carlos Mendoza (Depto 102 · Torre A)</strong> · Token GAS verificado</span>
+      </div>
+      <div class="flex items-center gap-3 text-slate-500">
+        <span class="hidden sm:inline">Arquitectura: <strong>GitHub Pages + GAS + Sheets + Drive</strong></span>
+        <button onclick="resetDemoData()" class="text-rose-600 hover:text-rose-700 font-medium underline underline-offset-2">
+          Restaurar datos demo
+        </button>
+      </div>
     </div>
+  </div>
 
-    <!-- ==================== LÓGICA DE APLICACIÓN, CLIPBOARD Y GOOGLE APPS SCRIPT ==================== -->
-    <script>
-        // =========================================================================
-        // ☁️ CONEXIÓN CON GOOGLE SHEETS (GOOGLE APPS SCRIPT) - COSTO $0
-        // =========================================================================
-        // Pega aquí entre comillas la URL de tu aplicación web publicada en Apps Script
-        // Ejemplo: "https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxxx/exec"
-        // Si la dejas vacía (""), la app funcionará en modo local en tu navegador.
-        const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzZnyX5ow69qY1W299wnIB_4jo8K5SWUykPp7AOv0oI9diIlLzNlXxuQHuhjQJOACLh/exec";
+  <!-- Contenedor Principal -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
 
-        /* CÓDIGO PARA COPIAR Y PEGAR EN EXTENSIONES > APPS SCRIPT DE TU GOOGLE SHEET:
-        ---------------------------------------------------------------------------
-        const SHEET_NAME = 'FajitaKanban';
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 1: NOTICIAS Y COMUNICADOS                         -->
+    <!-- ========================================================= -->
+    <section id="view-noticias" class="space-y-6 animate-fade-up">
+      
+      <!-- Encabezado y controles -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-sand-200 shadow-sm">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-800">Noticias y Comunicados Oficiales</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Información centralizada de administración, mantenciones y mejoras de Copropiedad Sector 1 VSCG.</p>
+        </div>
 
-        function getOrCreateSheet() {
-          const ss = SpreadsheetApp.getActiveSpreadsheet();
-          let sheet = ss.getSheetByName(SHEET_NAME);
-          if (!sheet) {
-            sheet = ss.insertSheet(SHEET_NAME);
-            sheet.getRange('A1:C1').setValues([['KEY', 'JSON_DATA', 'UPDATED_AT']]);
-          }
-          return sheet;
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Toggle Modo Edición para facilitar prueba si el usuario está en vista residente -->
+          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-sand-50 border border-sand-200 text-xs font-medium text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" id="toggle-admin-news" onchange="toggleNewsComposer()" class="rounded text-sage-600 focus:ring-sage-500">
+            <span>Modo Edición Adm.</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Formulario Publicar Nueva Noticia (Visible para Administradora o Modo Edición) -->
+      <div id="news-composer-card" class="hidden bg-white rounded-2xl border-2 border-sage-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex items-center justify-between border-b border-sand-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-sage-100 text-sage-700 flex items-center justify-center font-bold text-sm">+</span>
+            <div>
+              <h3 class="text-base font-bold text-slate-800">Publicar Nueva Noticia en el Muro</h3>
+              <p class="text-xs text-slate-500">Se sincronizará vía <code class="font-mono text-sage-700">POST /exec</code> hacia Google Sheets y Google Drive</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sage-50 text-sage-700 border border-sage-200">Permiso: Administración</span>
+        </div>
+
+        <form id="form-new-news" onsubmit="handlePublishNews(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Columna izquierda: Textos -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Título del Comunicado *</label>
+                <input type="text" id="news-title" required placeholder="Ej. Mantención preventiva de bombas de agua" class="w-full px-3.5 py-2.5 rounded-xl border border-sand-200 bg-sand-50/50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Etiqueta / Categoría</label>
+                <select id="news-category" class="w-full px-3 py-2.5 rounded-xl border border-sand-200 bg-sand-50/50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage-300">
+                  <option value="Mantenimiento">Mantenimiento</option>
+                  <option value="Asamblea">Asamblea</option>
+                  <option value="Seguridad">Seguridad</option>
+                  <option value="Mejoras SERVIU">Mejoras SERVIU</option>
+                  <option value="Comunidad">Comunidad</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Contenido del Comunicado *</label>
+              <textarea id="news-content" rows="4" required placeholder="Redacta aquí el detalle, horarios, recomendaciones o acuerdos para los copropietarios..." class="w-full px-3.5 py-2.5 rounded-xl border border-sand-200 bg-sand-50/50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage-300"></textarea>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                <input type="checkbox" id="news-pinned" class="rounded text-sage-600 focus:ring-sage-500">
+                <span>Fijar como comunicado destacado</span>
+              </label>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                <span>Publicar y Guardar en Sheet</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Columna derecha: Biblioteca Básica de Imágenes (Google Drive Mock) -->
+          <div class="lg:col-span-5 bg-slatepastel-50/70 p-4 rounded-xl border border-slatepastel-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slatepastel-700 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-sage-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                Biblioteca Google Drive (Mock)
+              </span>
+              <span class="text-[11px] text-slate-500">Selecciona o sube</span>
+            </div>
+
+            <!-- Grid de miniaturas predefinidas -->
+            <div id="drive-library-grid" class="grid grid-cols-3 gap-2">
+              <!-- Se renderiza por JS -->
+            </div>
+
+            <!-- Subir archivo local o URL -->
+            <div class="pt-2 border-t border-slatepastel-200/70 space-y-2">
+              <div class="flex items-center gap-2">
+                <label class="flex-1 cursor-pointer px-3 py-2 rounded-lg bg-white border border-slatepastel-200 hover:bg-slatepastel-100 text-xs font-medium text-slatepastel-700 text-center transition">
+                  <span>📁 Subir foto local (Base64)</span>
+                  <input type="file" id="news-file-input" accept="image/*" onchange="handleLocalImageUpload(event)" class="hidden" />
+                </label>
+              </div>
+              <input type="url" id="news-custom-url" oninput="handleCustomImageUrl(this.value)" placeholder="O pega una URL externa de imagen..." class="w-full px-3 py-1.5 rounded-lg border border-slatepastel-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-sage-300" />
+            </div>
+
+            <!-- Vista previa seleccionada -->
+            <div class="flex items-center gap-2.5 bg-white p-2 rounded-lg border border-slatepastel-200">
+              <img id="selected-news-preview" src="" alt="Vista previa" class="w-14 h-10 object-cover rounded border border-sand-200 shrink-0" />
+              <div class="min-w-0 flex-1">
+                <p id="selected-news-label" class="text-xs font-semibold text-slate-700 truncate">Fachada Copropiedad</p>
+                <p id="selected-news-drive-id" class="text-[10px] font-mono text-slate-400 truncate">drive://vscg_sector1/fachada_01.svg</p>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Barra de búsqueda y filtro por categoría -->
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="relative flex-1 max-w-md">
+          <input type="text" id="news-search" oninput="renderNews()" placeholder="Buscar comunicados por título o palabra clave..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-sand-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage-300" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+          <button onclick="setNewsFilter('Todas')" class="news-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sage-600 text-white" data-cat="Todas">Todas</button>
+          <button onclick="setNewsFilter('Mantenimiento')" class="news-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-sand-200 text-slate-600 hover:bg-sand-100" data-cat="Mantenimiento">Mantenimiento</button>
+          <button onclick="setNewsFilter('Asamblea')" class="news-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-sand-200 text-slate-600 hover:bg-sand-100" data-cat="Asamblea">Asamblea</button>
+          <button onclick="setNewsFilter('Seguridad')" class="news-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-sand-200 text-slate-600 hover:bg-sand-100" data-cat="Seguridad">Seguridad</button>
+          <button onclick="setNewsFilter('Mejoras SERVIU')" class="news-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-sand-200 text-slate-600 hover:bg-sand-100" data-cat="Mejoras SERVIU">Mejoras SERVIU</button>
+        </div>
+      </div>
+
+      <!-- Grid de Noticias -->
+      <div id="news-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Renderizado dinámico -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 2: FORO COMUNITARIO (HILOS)                       -->
+    <!-- ========================================================= -->
+    <section id="view-foro" class="hidden space-y-6 animate-fade-up">
+      
+      <!-- Encabezado Foro -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-sand-200 shadow-sm">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-800">Foro Comunitario y Consultas</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Espacio ordenado para propuestas vecinales, dudas frecuentes y seguimiento transparente con Administración.</p>
+        </div>
+        <button onclick="toggleNewThreadForm()" class="px-4 py-2.5 rounded-xl bg-slatepastel-600 hover:bg-slatepastel-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+          <span>+ Nueva Publicación / Consulta</span>
+        </button>
+      </div>
+
+      <!-- Formulario Nuevo Hilo -->
+      <div id="new-thread-card" class="hidden bg-white p-5 sm:p-6 rounded-2xl border-2 border-slatepastel-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-sand-100 pb-3">
+          <h3 class="text-base font-bold text-slate-800">Abrir Nuevo Tema en el Foro</h3>
+          <button onclick="toggleNewThreadForm()" class="text-xs text-slate-400 hover:text-slate-600">Cerrar ✕</button>
+        </div>
+
+        <form onsubmit="handleCreateThread(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Título de la consulta o propuesta *</label>
+              <input type="text" id="thread-title" required placeholder="Ej. Propuesta de bicicletero techado en Sector B" class="w-full px-3.5 py-2.5 rounded-xl border border-sand-200 bg-sand-50/50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-slatepastel-200" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Categoría</label>
+              <select id="thread-category" class="w-full px-3 py-2.5 rounded-xl border border-sand-200 bg-sand-50/50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-slatepastel-200">
+                <option value="Propuesta de Mejora">Propuesta de Mejora</option>
+                <option value="Consulta a Administración">Consulta a Administración</option>
+                <option value="Convivencia">Convivencia</option>
+                <option value="Seguridad">Seguridad</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Detalle del mensaje *</label>
+            <textarea id="thread-body" rows="3" required placeholder="Describe tu inquietud o idea para que los vecinos y la administración puedan comentar..." class="w-full px-3.5 py-2.5 rounded-xl border border-sand-200 bg-sand-50/50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-slatepastel-200"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-500">Publicando como: <strong id="thread-author-preview">Depto 102 - Carlos Mendoza</strong></span>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slatepastel-600 hover:bg-slatepastel-700 text-white text-xs sm:text-sm font-semibold transition">
+              Publicar Hilo
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filtros del Foro -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="setThreadFilter('Todos')" class="thread-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slatepastel-600 text-white" data-tcat="Todos">Todos los hilos</button>
+        <button onclick="setThreadFilter('Propuesta de Mejora')" class="thread-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-sand-200 text-slate-600 hover:bg-sand-100" data-tcat="Propuesta de Mejora">Propuestas de Mejora</button>
+        <button onclick="setThreadFilter('Consulta a Administración')" class="thread-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-sand-200 text-slate-600 hover:bg-sand-100" data-tcat="Consulta a Administración">Consultas a Adm.</button>
+        <button onclick="setThreadFilter('Convivencia')" class="thread-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-sand-200 text-slate-600 hover:bg-sand-100" data-tcat="Convivencia">Convivencia</button>
+        <button onclick="setThreadFilter('Seguridad')" class="thread-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-sand-200 text-slate-600 hover:bg-sand-100" data-tcat="Seguridad">Seguridad</button>
+      </div>
+
+      <!-- Lista de Hilos -->
+      <div id="threads-container" class="space-y-4">
+        <!-- Renderizado dinámico -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 3: ESTADO DE CUENTA Y GASTOS COMUNES              -->
+    <!-- ========================================================= -->
+    <section id="view-gastos" class="hidden space-y-6 animate-fade-up">
+      <div id="gastos-dynamic-content">
+        <!-- Renderizado según rol: Residente vs Administradora -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 4: VISOR BASE DE DATOS (GOOGLE SHEETS LIVE)       -->
+    <!-- ========================================================= -->
+    <section id="view-sheets" class="hidden space-y-5 animate-fade-up">
+      
+      <div class="bg-white p-5 rounded-2xl border border-sand-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0 font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base sm:text-lg font-bold text-slate-800">BD_Copropiedad_Sector1_VSCG.xlsx</h2>
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">Google Sheets API v4 (Simulada)</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Cada acción que realizas en Noticias, Foro o Pagos escribe filas reales en esta estructura persistida localmente.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="sheet-last-sync" class="text-xs font-mono text-slate-500 bg-sand-50 px-3 py-1.5 rounded-lg border border-sand-200">Última escritura: ahora</span>
+        </div>
+      </div>
+
+      <!-- Contenedor estilo Google Sheets -->
+      <div class="bg-white rounded-2xl border border-slate-300 shadow-sm overflow-hidden">
+        <!-- Barra superior tipo Google Sheets -->
+        <div class="bg-[#F8FAFC] border-b border-slate-200 px-4 py-2.5 flex items-center justify-between text-xs text-slate-600">
+          <div class="flex items-center gap-2 font-mono">
+            <span class="px-2 py-0.5 bg-white border border-slate-300 rounded font-semibold text-slate-700">fx</span>
+            <span id="sheet-formula-bar" class="text-slate-500 truncate">=GAS_DO_POST("https://script.google.com/macros/s/AKfycbx_VSCG_SEC1/exec")</span>
+          </div>
+          <span id="sheet-row-counter" class="font-semibold text-slate-600">0 registros</span>
+        </div>
+
+        <!-- Tabla con scroll horizontal -->
+        <div class="overflow-x-auto max-h-[440px]">
+          <table class="w-full text-left border-collapse sheet-grid text-xs font-mono">
+            <thead id="sheet-table-head" class="bg-slate-100 text-slate-700 sticky top-0 z-10">
+              <!-- Columnas dinámicas -->
+            </thead>
+            <tbody id="sheet-table-body" class="divide-y divide-slate-200 text-slate-700">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Sub-pestañas inferiores estilo Google Sheets -->
+        <div class="bg-[#F1F5F9] border-t border-slate-300 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <span class="text-slate-400 px-2 text-xs font-bold">☰</span>
+          <button onclick="setActiveSheetTab('Usuarios')" class="sheet-subtab px-3 py-1.5 rounded-t-lg text-xs font-semibold bg-white text-emerald-700 border border-slate-300 shadow-xs" data-sheet="Usuarios">Usuarios</button>
+          <button onclick="setActiveSheetTab('Noticias')" class="sheet-subtab px-3 py-1.5 rounded-t-lg text-xs font-medium text-slate-600 hover:bg-white/60" data-sheet="Noticias">Noticias</button>
+          <button onclick="setActiveSheetTab('Foro_Hilos')" class="sheet-subtab px-3 py-1.5 rounded-t-lg text-xs font-medium text-slate-600 hover:bg-white/60" data-sheet="Foro_Hilos">Foro_Hilos</button>
+          <button onclick="setActiveSheetTab('Foro_Respuestas')" class="sheet-subtab px-3 py-1.5 rounded-t-lg text-xs font-medium text-slate-600 hover:bg-white/60" data-sheet="Foro_Respuestas">Foro_Respuestas</button>
+          <button onclick="setActiveSheetTab('Gastos_Comunes')" class="sheet-subtab px-3 py-1.5 rounded-t-lg text-xs font-medium text-slate-600 hover:bg-white/60" data-sheet="Gastos_Comunes">Gastos_Comunes</button>
+        </div>
+      </div>
+
+      <!-- Nota de Arquitectura Low-Cost -->
+      <div class="bg-slatepastel-50 border border-slatepastel-200 rounded-2xl p-4 sm:p-5 text-xs text-slate-600 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <p class="font-bold text-slatepastel-700 mb-1">1. Hosting Estático ($0/mes)</p>
+          <p>Alojado en <strong>GitHub Pages</strong> como Progressive Web App (PWA), instalable en Android/iOS sin pasar por Google Play.</p>
+        </div>
+        <div>
+          <p class="font-bold text-slatepastel-700 mb-1">2. Middleware Seguro (GAS)</p>
+          <p><strong>Google Apps Script</strong> actúa como API REST privada: valida el token de cada unidad antes de leer o escribir en las hojas.</p>
+        </div>
+        <div>
+          <p class="font-bold text-slatepastel-700 mb-1">3. Base de Datos y Drive</p>
+          <p>La administradora puede auditar o respaldar todo directamente desde <strong>Google Sheets</strong> y <strong>Google Drive</strong> sin conocimientos técnicos.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL DE LOGIN TRADICIONAL (UNIDAD + PIN)                 -->
+  <!-- ========================================================= -->
+  <div id="login-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-sand-200 max-w-md w-full p-6 shadow-xl space-y-5 animate-fade-up">
+      <div class="flex items-center justify-between border-b border-sand-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-800">Acceso Copropietarios / Adm.</h3>
+          <p class="text-xs text-slate-500">Autenticación por Unidad y PIN (Validación Token GAS)</p>
+        </div>
+        <button onclick="closeLoginModal()" class="w-8 h-8 rounded-lg hover:bg-sand-100 text-slate-500 flex items-center justify-center">✕</button>
+      </div>
+
+      <form onsubmit="handlePinLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Unidad o Rol</label>
+          <select id="login-unit-select" class="w-full px-3.5 py-2.5 rounded-xl border border-sand-200 bg-sand-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage-300">
+            <option value="U-102">Depto 102 - Carlos Mendoza (PIN: 1020)</option>
+            <option value="U-305">Depto 305 - Daniela Soto (PIN: 3050)</option>
+            <option value="U-ADM">Administración - Patricia Rojas (PIN: 9999)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">PIN de Seguridad (4 dígitos)</label>
+          <input type="password" id="login-pin-input" maxlength="4" placeholder="••••" required class="w-full px-3.5 py-2.5 rounded-xl border border-sand-200 bg-sand-50 text-sm font-mono tracking-widest focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage-300" />
+          <p id="login-error-msg" class="text-xs text-rose-600 mt-1 hidden">PIN incorrecto. Usa el PIN de prueba indicado arriba.</p>
+        </div>
+
+        <div class="bg-sage-50 p-3 rounded-xl border border-sage-100 text-[11px] text-sage-700">
+          <strong>Seguridad:</strong> El PIN se envía en hash SHA-256 al script GAS, el cual devuelve un token de sesión único para filtrar solo los datos de tu unidad.
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-sand-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-sage-600 hover:bg-sage-700 text-white shadow-sm">Validar Token</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL INFORMAR PAGO / SUBIR COMPROBANTE                   -->
+  <!-- ========================================================= -->
+  <div id="payment-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-sand-200 max-w-md w-full p-6 shadow-xl space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between border-b border-sand-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-800">Informar Transferencia de Gasto Común</h3>
+          <p id="payment-modal-subtitle" class="text-xs text-slate-500">Depto 102 · Período Diciembre 2026</p>
+        </div>
+        <button onclick="closePaymentModal()" class="w-8 h-8 rounded-lg hover:bg-sand-100 text-slate-500 flex items-center justify-center">✕</button>
+      </div>
+
+      <form onsubmit="handleConfirmPaymentReport(event)" class="space-y-4">
+        <input type="hidden" id="payment-cobro-id" />
+        <div class="bg-sand-50 p-3.5 rounded-xl border border-sand-200 flex items-center justify-between">
+          <span class="text-xs text-slate-600">Monto a informar:</span>
+          <span id="payment-modal-amount" class="text-base font-bold text-slate-800">$68.500</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">N° de Operación / Comprobante Bancario *</label>
+          <input type="text" id="payment-ref-input" required placeholder="Ej. TRF-8849201 (BancoEstado)" class="w-full px-3.5 py-2 rounded-xl border border-sand-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-300" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Adjuntar pantallazo (se guardará en Drive)</label>
+          <input type="file" accept="image/*,.pdf" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sage-50 file:text-sage-700 hover:file:bg-sage-100" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closePaymentModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-sand-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-sage-600 hover:bg-sage-700 text-white shadow-sm">Enviar a Revisión</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Contenedor de Toasts (Notificaciones GAS) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-sand-200 mt-12 py-5 text-center text-xs text-slate-400">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span><strong>Copropiedad Sector 1 VSCG</strong> · Prototipo Funcional de Gestión Comunitaria</span>
+      <span class="font-mono text-[11px]">Stack Low-Cost: GitHub Pages + Google Apps Script + Sheets + Drive</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. BIBLIOTECA BÁSICA DE IMÁGENES (GOOGLE DRIVE MOCK CON SVGs AUTOCONTENIDOS)
+    // =========================================================================
+    function makeSvgDataUri(bg1, bg2, accent, iconPath, label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="100%" stop-color="${bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="360" fill="url(#g)"/>
+        <circle cx="540" cy="70" r="95" fill="${accent}" fill-opacity="0.18"/>
+        <circle cx="95" cy="300" r="110" fill="${accent}" fill-opacity="0.14"/>
+        <g transform="translate(272, 105)" stroke="${accent}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          ${iconPath}
+        </g>
+        <text x="320" y="255" font-family="sans-serif" font-size="20" font-weight="700" fill="${accent}" text-anchor="middle">${label}</text>
+        <text x="320" y="282" font-family="monospace" font-size="13" fill="${accent}" fill-opacity="0.75" text-anchor="middle">Copropiedad Sector 1 VSCG · Google Drive</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    const DRIVE_IMAGE_LIBRARY = [
+      {
+        id: 'drive_fachada',
+        label: 'Fachada / Edificio',
+        drivePath: 'drive://vscg_sector1/fachada_general.svg',
+        url: makeSvgDataUri('#E6F0EC', '#D2E4DC', '#3B6150',
+          '<path d="M12 84h72M20 84V24l28-14 28 14v60M38 84V58h20v26M36 34h4M56 34h4M36 46h4M56 46h4"/>',
+          'Infraestructura y Fachadas')
+      },
+      {
+        id: 'drive_jardines',
+        label: 'Áreas Verdes',
+        drivePath: 'drive://vscg_sector1/areas_verdes.svg',
+        url: makeSvgDataUri('#EAF4EA', '#D4E9D5', '#2F6B43',
+          '<path d="M48 82V42M48 42c-16 0-26-10-26-24 14 0 26 8 26 24zM48 52c16 0 26-10 26-24-14 0-26 8-26 24zM24 82h48"/>',
+          'Mantención Áreas Verdes')
+      },
+      {
+        id: 'drive_mantencion',
+        label: 'Gasfitería / Obras',
+        drivePath: 'drive://vscg_sector1/mantencion_tecnica.svg',
+        url: makeSvgDataUri('#EBF1F6', '#D6E2EC', '#3B4D5E',
+          '<path d="M62 22a16 16 0 0 0-21 21L21 63a6 6 0 0 0 9 9l20-20a16 16 0 0 0 21-21l-9 9-8-8 8-10z"/>',
+          'Trabajos y Mantención')
+      },
+      {
+        id: 'drive_asamblea',
+        label: 'Reunión / Asamblea',
+        drivePath: 'drive://vscg_sector1/asamblea_vecinos.svg',
+        url: makeSvgDataUri('#F5EFE6', '#EAE0D0', '#6E563B',
+          '<circle cx="48" cy="30" r="10"/><path d="M30 74v-8a18 18 0 0 1 36 0v8"/><circle cx="22" cy="40" r="7"/><path d="M10 74v-5a12 12 0 0 1 16-11"/><circle cx="74" cy="40" r="7"/><path d="M86 74v-5a12 12 0 0 0-16-11"/>',
+          'Asamblea de Copropietarios')
+      },
+      {
+        id: 'drive_seguridad',
+        label: 'Aviso / Seguridad',
+        drivePath: 'drive://vscg_sector1/aviso_seguridad.svg',
+        url: makeSvgDataUri('#F9ECEC', '#F2D8D8', '#8C3B3B',
+          '<path d="M48 14L18 26v22c0 20 13 36 30 40 17-4 30-20 30-40V26L48 14z"/><path d="M48 36v18M48 62h.01"/>',
+          'Seguridad y Protocolos')
+      },
+      {
+        id: 'drive_estacionamiento',
+        label: 'Estacionamientos',
+        drivePath: 'drive://vscg_sector1/estacionamientos.svg',
+        url: makeSvgDataUri('#EEF0F8', '#DCE1F2', '#444F7A',
+          '<rect x="16" y="36" width="64" height="28" rx="6"/><path d="M24 36l8-14h32l8 14"/><circle cx="30" cy="64" r="6"/><circle cx="66" cy="64" r="6"/>',
+          'Accesos y Estacionamientos')
+      }
+    ];
+
+    // =========================================================================
+    // 2. DATOS INICIALES REALISTAS (COPROPIEDAD SECTOR 1 VSCG - CHILE)
+    // =========================================================================
+    const STORAGE_KEY = 'vscg_sector1_db_v1';
+
+    const DEFAULT_DB = {
+      Usuarios: [
+        { id_unidad: 'U-102', depto: 'Depto 102', torre: 'Block A', nombre: 'Carlos Mendoza', rol: 'residente', prorrateo: '2.45%', pin: '1020', token: 'tok_c102_9a8f2e', estado: 'Activo' },
+        { id_unidad: 'U-305', depto: 'Depto 305', torre: 'Block B', nombre: 'Daniela Soto', rol: 'residente', prorrateo: '2.50%', pin: '3050', token: 'tok_d305_4b1c7d', estado: 'Activo' },
+        { id_unidad: 'U-201', depto: 'Depto 201', torre: 'Block A', nombre: 'Jorge Valenzuela', rol: 'residente', prorrateo: '2.45%', pin: '2010', token: 'tok_j201_7e3a1f', estado: 'Activo' },
+        { id_unidad: 'U-404', depto: 'Depto 404', torre: 'Block C', nombre: 'Marta Contreras', rol: 'residente', prorrateo: '2.60%', pin: '4040', token: 'tok_m404_6d9c0a', estado: 'Activo' },
+        { id_unidad: 'U-ADM', depto: 'Oficina Adm.', torre: 'Común', nombre: 'Patricia Rojas', rol: 'admin', prorrateo: '0.00%', pin: '9999', token: 'tok_adm_master01', estado: 'Activo' }
+      ],
+      Noticias: [
+        {
+          id_noticia: 'NOT-001',
+          fecha: '03/12/2026',
+          titulo: 'Inicio de revisión técnica de techumbres y canaletas (Proyecto SERVIU)',
+          categoria: 'Mejoras SERVIU',
+          cuerpo: 'Estimados copropietarios: Informamos que este lunes 7 de diciembre entre las 09:30 y 13:00 hrs ingresará la cuadrilla técnica para el catastro final de canaletas y bajadas de agua lluvia en los Blocks A y B. No requiere ingreso al interior de los departamentos.',
+          autor: 'Patricia Rojas (Administración)',
+          destacada: true,
+          imagen_url: DRIVE_IMAGE_LIBRARY[0].url,
+          drive_path: DRIVE_IMAGE_LIBRARY[0].drivePath
+        },
+        {
+          id_noticia: 'NOT-002',
+          fecha: '30/11/2026',
+          titulo: 'Mantención programada de sala de bombas y corte breve de agua',
+          categoria: 'Mantenimiento',
+          cuerpo: 'Se realizará limpieza de estanques y revisión de válvulas de presión el jueves 10 de diciembre de 10:00 a 12:30 hrs. Se recomienda juntar agua con anticipación para uso doméstico básico durante esas dos horas.',
+          autor: 'Patricia Rojas (Administración)',
+          destacada: false,
+          imagen_url: DRIVE_IMAGE_LIBRARY[2].url,
+          drive_path: DRIVE_IMAGE_LIBRARY[2].drivePath
+        },
+        {
+          id_noticia: 'NOT-003',
+          fecha: '25/11/2026',
+          titulo: 'Actualización de control de acceso vehicular y portón automático',
+          categoria: 'Seguridad',
+          cuerpo: 'Recordamos mantener actualizado el registro de patentes de residentes. Los vehículos de visita deben anunciarse en conserjería y respetar los cupos demarcados para no obstruir salidas de emergencia.',
+          autor: 'Comité de Administración VSCG',
+          destacada: false,
+          imagen_url: DRIVE_IMAGE_LIBRARY[5].url,
+          drive_path: DRIVE_IMAGE_LIBRARY[5].drivePath
+        },
+        {
+          id_noticia: 'NOT-004',
+          fecha: '18/11/2026',
+          titulo: 'Citación a Asamblea Ordinaria de Cierre de Año 2026',
+          categoria: 'Asamblea',
+          cuerpo: 'Se cita a todos los copropietarios de Sector 1 VSCG para el sábado 19 de diciembre a las 11:00 hrs en la sede comunitaria. Tabla: Rendición financiera anual, Fondo de Reserva y plan de mantención verano 2027.',
+          autor: 'Patricia Rojas (Administración)',
+          destacada: false,
+          imagen_url: DRIVE_IMAGE_LIBRARY[3].url,
+          drive_path: DRIVE_IMAGE_LIBRARY[3].drivePath
         }
-
-        function readState(sheet) {
-          const val = sheet.getRange('B2').getValue();
-          if (!val) return null;
-          try { return JSON.parse(val); } catch (e) { return null; }
+      ],
+      Foro_Hilos: [
+        {
+          id_hilo: 'HIL-101',
+          fecha: '01/12/2026',
+          categoria: 'Propuesta de Mejora',
+          titulo: 'Instalación de bicicletero techado junto al acceso del Block B',
+          cuerpo: 'Hola vecinos y administración. Varios residentes usamos bicicleta para ir al trabajo o estudiar y actualmente quedan expuestas al sol y la lluvia. ¿Podríamos evaluar instalar una estructura metálica techada en el espacio lateral del Block B con cargo al fondo de mejoras?',
+          autor_id: 'U-102',
+          autor_nombre: 'Carlos Mendoza (Depto 102)',
+          estado: 'Respondido por Adm.'
+        },
+        {
+          id_hilo: 'HIL-102',
+          fecha: '02/12/2026',
+          categoria: 'Consulta a Administración',
+          titulo: 'Horario permitido para trabajos de remodelación o taladro en departamentos',
+          cuerpo: 'Buenas tardes, necesito instalar unas repisas este fin de semana y quiero confirmar cuál es el horario oficial vigente según nuestro Reglamento de Copropiedad para no molestar a los vecinos con ruido.',
+          autor_id: 'U-305',
+          autor_nombre: 'Daniela Soto (Depto 305)',
+          estado: 'Respondido por Adm.'
+        },
+        {
+          id_hilo: 'HIL-103',
+          fecha: '04/12/2026',
+          categoria: 'Seguridad',
+          titulo: 'Luminaria led intermitente en pasillo exterior hacia estacionamientos',
+          cuerpo: 'Anoche noté que el foco solar/eléctrico que apunta hacia la reja peatonal oriente está parpadeando y deja un tramo muy oscuro después de las 22:00 hrs. Lo dejo reportado por acá para revisión.',
+          autor_id: 'U-201',
+          autor_nombre: 'Jorge Valenzuela (Depto 201)',
+          estado: 'En evaluación'
         }
-
-        function writeState(sheet, dataObj) {
-          sheet.getRange('A2').setValue('STATE');
-          sheet.getRange('B2').setValue(JSON.stringify(dataObj));
-          sheet.getRange('C2').setValue(new Date().toISOString());
+      ],
+      Foro_Respuestas: [
+        {
+          id_resp: 'RES-01',
+          id_hilo: 'HIL-101',
+          fecha: '01/12/2026 18:40',
+          autor_id: 'U-305',
+          autor_nombre: 'Daniela Soto (Depto 305)',
+          es_admin: false,
+          mensaje: '¡Apoyo totalmente la idea! En mi torre somos al menos 4 departamentos con bicicletas y ayudaría mucho a mantener despejados los pasillos.'
+        },
+        {
+          id_resp: 'RES-02',
+          id_hilo: 'HIL-101',
+          fecha: '02/12/2026 10:15',
+          autor_id: 'U-ADM',
+          autor_nombre: 'Patricia Rojas (Administradora)',
+          es_admin: true,
+          mensaje: 'Estimados Carlos y Daniela: Muy buena iniciativa. Ya solicitamos dos cotizaciones a maestros estructurales para presentarlas en la asamblea del 19 de diciembre y revisar disponibilidad presupuestaria.'
+        },
+        {
+          id_resp: 'RES-03',
+          id_hilo: 'HIL-102',
+          fecha: '02/12/2026 16:20',
+          autor_id: 'U-ADM',
+          autor_nombre: 'Patricia Rojas (Administradora)',
+          es_admin: true,
+          mensaje: 'Hola Daniela: Según el reglamento interno, los trabajos con ruidos molestos están permitidos de lunes a viernes de 09:00 a 18:30 hrs, y sábados de 10:00 a 14:00 hrs. Domingos y festivos no está permitido.'
         }
-
-        function doGet(e) {
-          const sheet = getOrCreateSheet();
-          return ContentService
-            .createTextOutput(JSON.stringify({ ok: true, state: readState(sheet) }))
-            .setMimeType(ContentService.MimeType.JSON);
+      ],
+      Gastos_Comunes: [
+        {
+          id_cobro: 'GC-202612-102',
+          periodo: 'Diciembre 2026',
+          id_unidad: 'U-102',
+          unidad_label: 'Depto 102 · Carlos Mendoza',
+          gasto_base: 48000,
+          fondo_reserva: 4800,
+          agua_caliente: 15700,
+          total: 68500,
+          estado: 'Pendiente',
+          comprobante: '-'
+        },
+        {
+          id_cobro: 'GC-202611-102',
+          periodo: 'Noviembre 2026',
+          id_unidad: 'U-102',
+          unidad_label: 'Depto 102 · Carlos Mendoza',
+          gasto_base: 48000,
+          fondo_reserva: 4800,
+          agua_caliente: 14200,
+          total: 67000,
+          estado: 'Pagado',
+          comprobante: 'TRF-774120'
+        },
+        {
+          id_cobro: 'GC-202610-102',
+          periodo: 'Octubre 2026',
+          id_unidad: 'U-102',
+          unidad_label: 'Depto 102 · Carlos Mendoza',
+          gasto_base: 47500,
+          fondo_reserva: 4750,
+          agua_caliente: 16100,
+          total: 68350,
+          estado: 'Pagado',
+          comprobante: 'TRF-710984'
+        },
+        {
+          id_cobro: 'GC-202612-305',
+          periodo: 'Diciembre 2026',
+          id_unidad: 'U-305',
+          unidad_label: 'Depto 305 · Daniela Soto',
+          gasto_base: 49000,
+          fondo_reserva: 4900,
+          agua_caliente: 12400,
+          total: 66300,
+          estado: 'En Revisión',
+          comprobante: 'TRF-902311'
+        },
+        {
+          id_cobro: 'GC-202611-305',
+          periodo: 'Noviembre 2026',
+          id_unidad: 'U-305',
+          unidad_label: 'Depto 305 · Daniela Soto',
+          gasto_base: 49000,
+          fondo_reserva: 4900,
+          agua_caliente: 11900,
+          total: 65800,
+          estado: 'Pagado',
+          comprobante: 'TRF-845120'
+        },
+        {
+          id_cobro: 'GC-202612-201',
+          periodo: 'Diciembre 2026',
+          id_unidad: 'U-201',
+          unidad_label: 'Depto 201 · Jorge Valenzuela',
+          gasto_base: 48000,
+          fondo_reserva: 4800,
+          agua_caliente: 18200,
+          total: 71000,
+          estado: 'Pagado',
+          comprobante: 'TRF-901105'
+        },
+        {
+          id_cobro: 'GC-202612-404',
+          periodo: 'Diciembre 2026',
+          id_unidad: 'U-404',
+          unidad_label: 'Depto 404 · Marta Contreras',
+          gasto_base: 51000,
+          fondo_reserva: 5100,
+          agua_caliente: 14900,
+          total: 71000,
+          estado: 'Pendiente',
+          comprobante: '-'
         }
+      ],
+      Egresos_Comunidad: [
+        { concepto: 'Remuneraciones y Leyes Sociales Conserjería / Aseo', proveedor: 'Personal Copropiedad (Previred)', monto: 1850000, respaldo: 'drive://egresos/nomina_dic26.pdf' },
+        { concepto: 'Consumo Eléctrico Espacios Comunes y Bombas', proveedor: 'Enel Distribución Chile', monto: 342000, respaldo: 'drive://egresos/boleta_enel_dic26.pdf' },
+        { concepto: 'Mantención Mensual Portón Automático y Cámaras CCTV', proveedor: 'TecnoAccesos SpA', monto: 165000, respaldo: 'drive://egresos/fact_4421.pdf' },
+        { concepto: 'Insumos de Aseo y Jardinería Áreas Verdes Sector 1', proveedor: 'Comercial Limpieza Central', monto: 128000, respaldo: 'drive://egresos/fact_8890.pdf' }
+      ]
+    };
 
-        function doPost(e) {
-          const lock = LockService.getScriptLock();
-          lock.tryLock(5000);
-          try {
-            const sheet = getOrCreateSheet();
-            const payload = JSON.parse(e.postData.contents);
-            let current = readState(sheet) || { participants: {}, ingredients: {} };
+    // =========================================================================
+    // 3. ESTADO GLOBAL Y PERSISTENCIA EN LOCALSTORAGE
+    // =========================================================================
+    let db = loadDB();
+    let currentUserId = 'U-102';
+    let activeTab = 'noticias';
+    let newsFilter = 'Todas';
+    let threadFilter = 'Todos';
+    let activeSheetTab = 'Noticias';
+    let selectedNewsImage = {
+      url: DRIVE_IMAGE_LIBRARY[0].url,
+      label: DRIVE_IMAGE_LIBRARY[0].label,
+      drivePath: DRIVE_IMAGE_LIBRARY[0].drivePath
+    };
 
-            if (payload.action === 'sync_full' && payload.state) {
-              current = payload.state;
-            } else if (payload.action === 'upsert_participant' && payload.participant) {
-              current.participants[payload.participant.id] = payload.participant;
-            } else if (payload.action === 'assign_ingredient') {
-              if (current.ingredients[payload.ingId]) {
-                current.ingredients[payload.ingId].ownerId = payload.ownerId;
-                current.ingredients[payload.ingId].updatedAt = Date.now();
-              }
-            } else if (payload.action === 'add_ingredient' && payload.ingredient) {
-              current.ingredients[payload.ingredient.id] = payload.ingredient;
-            } else if (payload.action === 'delete_ingredient' && payload.ingId) {
-              delete current.ingredients[payload.ingId];
-            } else if (payload.action === 'reset_all' && payload.ingredients) {
-              current.ingredients = payload.ingredients;
-            }
+    function loadDB() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn('No se pudo leer localStorage, usando datos por defecto.', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DB));
+    }
 
-            writeState(sheet, current);
-            return ContentService
-              .createTextOutput(JSON.stringify({ ok: true, state: current }))
-              .setMimeType(ContentService.MimeType.JSON);
-          } finally {
-            lock.releaseLock();
-          }
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        console.warn('Error guardando en localStorage:', e);
+      }
+    }
+
+    function getCurrentUser() {
+      return db.Usuarios.find(u => u.id_unidad === currentUserId) || db.Usuarios[0];
+    }
+
+    function formatCLP(num) {
+      return '$' + Number(num).toLocaleString('es-CL');
+    }
+
+    // =========================================================================
+    // 4. SIMULADOR DE CONEXIÓN GOOGLE APPS SCRIPT (GAS MOCK + TOASTS)
+    // =========================================================================
+    function simulateGasRequest(actionLabel, sheetName, callback) {
+      const bar = document.getElementById('gas-progress-fill');
+      const statusText = document.getElementById('gas-status-text');
+      const latency = Math.floor(320 + Math.random() * 180);
+
+      bar.style.width = '45%';
+      statusText.textContent = `Sincronizando con Sheet [${sheetName}]...`;
+
+      setTimeout(() => {
+        bar.style.width = '100%';
+        if (typeof callback === 'function') callback();
+        saveDB();
+
+        const now = new Date();
+        const timeStr = now.toTimeString().slice(0, 8);
+        document.getElementById('sheet-last-sync').textContent = `Última escritura: ${timeStr} (${latency}ms)`;
+        statusText.textContent = `Conectado a Google Sheets (GAS Mock · ${latency}ms)`;
+
+        showToast(actionLabel, `Pestaña "${sheetName}" actualizada · HTTP 200 OK (${latency}ms)`);
+
+        setTimeout(() => {
+          bar.style.width = '0%';
+        }, 350);
+      }, latency);
+    }
+
+    function showToast(title, subtitle) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-start gap-3 animate-fade-up';
+      toast.innerHTML = `
+        <div class="w-6 h-6 rounded-full bg-sage-500/20 text-sage-300 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-semibold text-white">${title}</p>
+          <p class="text-[11px] font-mono text-sage-200 mt-0.5 truncate">${subtitle}</p>
+        </div>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3400);
+    }
+
+    // =========================================================================
+    // 5. GESTIÓN DE ROLES, LOGIN Y NAVEGACIÓN
+    // =========================================================================
+    function switchUser(userId) {
+      currentUserId = userId;
+      document.getElementById('quick-user-select').value = userId;
+      const user = getCurrentUser();
+
+      const rolePill = document.getElementById('role-pill');
+      const sessionInfo = document.getElementById('session-info');
+      const adminToggle = document.getElementById('toggle-admin-news');
+
+      if (user.rol === 'admin') {
+        rolePill.textContent = 'Rol: Administración';
+        rolePill.className = 'px-2 py-0.5 rounded-md font-semibold bg-slatepastel-200 text-slatepastel-700';
+        sessionInfo.innerHTML = `Sesión activa: <strong>${user.nombre} (${user.depto})</strong> · Token maestro verificado`;
+        adminToggle.checked = true;
+      } else {
+        rolePill.textContent = 'Rol: Copropietario';
+        rolePill.className = 'px-2 py-0.5 rounded-md font-semibold bg-sage-200/70 text-sage-700';
+        sessionInfo.innerHTML = `Sesión activa: <strong>${user.nombre} (${user.depto} · ${user.torre})</strong> · Token GAS verificado`;
+        adminToggle.checked = false;
+      }
+
+      document.getElementById('thread-author-preview').textContent = `${user.depto} - ${user.nombre}`;
+      toggleNewsComposer();
+      renderAll();
+      showToast(`Cambio de sesión: ${user.nombre}`, `Token GAS activo: ${user.token}`);
+    }
+
+    function setActiveTab(tab) {
+      activeTab = tab;
+      ['noticias', 'foro', 'gastos', 'sheets'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          view.classList.remove('hidden');
+          btn.className = 'tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-sage-600 text-sage-700 whitespace-nowrap transition';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'tab-btn flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition';
         }
-        ---------------------------------------------------------------------------
-        */
-
-        // -------------------- CONFIGURACIÓN DE DATOS INICIALES --------------------
-        const AVATARS = ['😎', '🤠', '🥑', '🌶️', '🌮', '🔥', '🦊', '🐻', '🐸', '🦁', '🐼', '🦄'];
-        const CARD_COLORS = [
-            { id: 'palta', name: 'Palta', bg: 'bg-[#E9F9D4]', header: 'bg-palta', text: 'text-white' },
-            { id: 'mango', name: 'Mango', bg: 'bg-[#FFF3CC]', header: 'bg-mango', text: 'text-tinta' },
-            { id: 'salsa', name: 'Salsa', bg: 'bg-[#FFE2E2]', header: 'bg-salsa', text: 'text-white' },
-            { id: 'turquesa', name: 'Cielo', bg: 'bg-[#DCF7FC]', header: 'bg-turquesa', text: 'text-tinta' },
-            { id: 'morado', name: 'Uva', bg: 'bg-[#F3E8FF]', header: 'bg-morado', text: 'text-white' }
-        ];
-
-        // 3 Personas predeterminadas: Marco, Maik y Sami
-        const DEFAULT_PARTICIPANTS = {
-            'user_marco': { id: 'user_marco', name: 'Marco', avatar: '😎', color: 'mango', joinedAt: 1 },
-            'user_maik':  { id: 'user_maik',  name: 'Maik',  avatar: '🥑', color: 'palta', joinedAt: 2 },
-            'user_sami':  { id: 'user_sami',  name: 'Sami',  avatar: '🌶️', color: 'salsa', joinedAt: 3 }
-        };
-
-        // Catálogo inicial ampliado (Fajitas + Vegano + Bebestibles + Descartables)
-        const INITIAL_INGREDIENTS = [
-            { id: 'ing_tortillas_trigo', name: 'Tortillas de trigo', emoji: '🫓' },
-            { id: 'ing_pollo', name: 'Pollo salteado', emoji: '🍗' },
-            { id: 'ing_hamburguesa_soya', name: 'Hamburguesa de soya', emoji: '🍔' },
-            { id: 'ing_carne_picada', name: 'Carne picada / mechada', emoji: '🥩' },
-            { id: 'ing_porotos_negros', name: 'Porotos negros', emoji: '🫘' },
-            { id: 'ing_tomate', name: 'Tomate en cubos', emoji: '🍅' },
-            { id: 'ing_lechuga', name: 'Lechuga picada', emoji: '🥬' },
-            { id: 'ing_palta', name: 'Palta / Guacamole', emoji: '🥑' },
-            { id: 'ing_cebolla', name: 'Cebolla morada', emoji: '🧅' },
-            { id: 'ing_choclo', name: 'Choclo', emoji: '🌽' },
-            { id: 'ing_pimenton', name: 'Pimentón', emoji: '🫑' },
-            { id: 'ing_queso_rallado', name: 'Queso rallado', emoji: '🧀' },
-            { id: 'ing_queso_vegano', name: 'Queso vegano', emoji: '🌱' },
-            { id: 'ing_crema_acida', name: 'Crema ácida', emoji: '🥣' },
-            { id: 'ing_salsa_ajo_pebre', name: 'Salsa de ajo / Pebre', emoji: '🌶️' },
-            { id: 'ing_cilantro', name: 'Cilantro fresco', emoji: '🌿' },
-            { id: 'ing_bebidas', name: 'Bebidas', emoji: '🥤' },
-            { id: 'ing_jugos', name: 'Jugos', emoji: '🧃' },
-            { id: 'ing_hielo', name: 'Hielo', emoji: '🧊' },
-            { id: 'ing_servilletas', name: 'Servilletas', emoji: '🧻' },
-            { id: 'ing_platos_vasos', name: 'Platos y vasos', emoji: '🍽️' }
-        ];
-
-        // -------------------- ESTADO GLOBAL DE LA APP --------------------
-        const STORAGE_KEY_LOCAL_STATE = 'fajita_kanban_local_state_v3';
-        const STORAGE_KEY_ACTIVE_USER = 'fajita_kanban_active_user_v3';
-
-        let state = {
-            currentUser: DEFAULT_PARTICIPANTS['user_marco'],
-            friendAvatar: '🤠',
-            friendColor: 'turquesa',
-            soundEnabled: true,
-            gasUrl: GOOGLE_SHEET_API_URL.trim(),
-            isDragging: false,
-            lastSyncTimestamp: null,
-            participants: {},
-            ingredients: {}
-        };
-
-        let pollingInterval = null;
-        let tickerInterval = null;
-
-        // -------------------- SINTETIZADOR DE AUDIO (WEB AUDIO API) --------------------
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
-        function playSound(type) {
-            if (!state.soundEnabled) return;
-            try {
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-
-                const now = audioCtx.currentTime;
-                if (type === 'assign') {
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(420, now);
-                    osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
-                    gain.gain.setValueAtTime(0.18, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
-                    osc.start(now);
-                    osc.stop(now + 0.16);
-                } else if (type === 'return') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(480, now);
-                    osc.frequency.exponentialRampToValueAtTime(280, now + 0.12);
-                    gain.gain.setValueAtTime(0.12, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
-                    osc.start(now);
-                    osc.stop(now + 0.14);
-                } else if (type === 'add') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(523.25, now);
-                    osc.frequency.setValueAtTime(659.25, now + 0.07);
-                    gain.gain.setValueAtTime(0.15, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
-                    osc.start(now);
-                    osc.stop(now + 0.18);
-                } else if (type === 'copy') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(660, now);
-                    osc.frequency.setValueAtTime(880, now + 0.06);
-                    gain.gain.setValueAtTime(0.14, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
-                    osc.start(now);
-                    osc.stop(now + 0.15);
-                } else if (type === 'delete') {
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(240, now);
-                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.14);
-                    gain.gain.setValueAtTime(0.12, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
-                    osc.start(now);
-                    osc.stop(now + 0.16);
-                }
-            } catch (e) {}
-        }
-
-        // -------------------- DETECCIÓN INTELIGENTE DE EMOJI --------------------
-        function detectEmoji(text) {
-            const t = text.toLowerCase();
-            const map = [
-                { keys: ['soya', 'tofu', 'vegano', 'vegana', 'seitan'], emoji: '🌱' },
-                { keys: ['hamburguesa', 'burger'], emoji: '🍔' },
-                { keys: ['pollo', 'pechuga', 'ave'], emoji: '🍗' },
-                { keys: ['carne', 'vacuno', 'lomo', 'posta', 'asado', 'res', 'mechada', 'picada'], emoji: '🥩' },
-                { keys: ['cerdo', 'chancho', 'tocino', 'bacon'], emoji: '🥓' },
-                { keys: ['camaron', 'gamba', 'pescado', 'salmon', 'atun'], emoji: '🍤' },
-                { keys: ['tortilla', 'pan', 'masa', 'taco', 'wrap'], emoji: '🫓' },
-                { keys: ['nacho', 'totopo', 'dorito', 'papas', 'snack'], emoji: '🌮' },
-                { keys: ['palta', 'aguacate', 'guacamole'], emoji: '🥑' },
-                { keys: ['tomate', 'cherry'], emoji: '🍅' },
-                { keys: ['cebolla', 'cebollin'], emoji: '🧅' },
-                { keys: ['ajo'], emoji: '🧄' },
-                { keys: ['pimenton', 'morron', 'pimiento'], emoji: '🫑' },
-                { keys: ['aji', 'jalapeno', 'picante', 'tabasco', 'merquen', 'pebre', 'salsa'], emoji: '🌶️' },
-                { keys: ['lechuga', 'cilantro', 'perejil', 'verde', 'ensalada', 'rucula', 'espinaca'], emoji: '🥬' },
-                { keys: ['limon', 'lima'], emoji: '🍋' },
-                { keys: ['queso', 'cheddar', 'gauda', 'mozzarella'], emoji: '🧀' },
-                { keys: ['crema', 'yogurt', 'yogur', 'mayo', 'mayonesa', 'aderezo'], emoji: '🥣' },
-                { keys: ['poroto', 'frijol', 'lenteja', 'garbanzo'], emoji: '🫘' },
-                { keys: ['choclo', 'maiz', 'elote'], emoji: '🌽' },
-                { keys: ['champinon', 'hongo', 'seta'], emoji: '🍄' },
-                { keys: ['cerveza', 'chela', 'birra'], emoji: '🍺' },
-                { keys: ['vino', 'tinto', 'blanco'], emoji: '🍷' },
-                { keys: ['jugo'], emoji: '🧃' },
-                { keys: ['hielo'], emoji: '🧊' },
-                { keys: ['servilleta', 'toalla', 'papel'], emoji: '🧻' },
-                { keys: ['plato', 'vaso', 'cubierto', 'tenedor'], emoji: '🍽️' },
-                { keys: ['bebida', 'refresco', 'coca', 'agua', 'sprite', 'fanta'], emoji: '🥤' },
-                { keys: ['postre', 'dulce', 'helado', 'torta', 'chocolate'], emoji: '🍨' }
-            ];
-            for (const item of map) {
-                if (item.keys.some(k => t.includes(k))) return item.emoji;
-            }
-            const fallbacks = ['🥙', '🥗', '🍲', '🍽️', '✨', '🥘'];
-            return fallbacks[Math.floor(Math.random() * fallbacks.length)];
-        }
-
-        // -------------------- EFECTOS VISUALES Y TOAST --------------------
-        function triggerConfettiBurst(xRatio = 0.5, yRatio = 0.6) {
-            if (typeof confetti === 'function') {
-                confetti({
-                    particleCount: 36,
-                    spread: 65,
-                    origin: { x: xRatio, y: yRatio },
-                    colors: ['#58CC02', '#FFB800', '#FF4B4B', '#06B6D4', '#A855F7'],
-                    disableForReducedMotion: true
-                });
-            }
-        }
-
-        let toastTimeout;
-        function showToast(msg, icon = '🌮') {
-            const toast = document.getElementById('toastNotification');
-            document.getElementById('toastMessage').textContent = msg;
-            document.getElementById('toastIcon').textContent = icon;
-            toast.classList.remove('translate-y-24', 'opacity-0');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('translate-y-24', 'opacity-0');
-            }, 2600);
-        }
-
-        // -------------------- COPIAR AL PORTAPAPELES (COMPATIBLE IFRAME Y BROWSER) --------------------
-        function copyTextToClipboard(text) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.focus();
-            textarea.select();
-            let success = false;
-            try {
-                success = document.execCommand('copy');
-            } catch (err) {
-                success = false;
-            }
-            document.body.removeChild(textarea);
-            return success;
-        }
-
-        function copyPersonContributions(personId, btnEl) {
-            const person = state.participants[personId];
-            if (!person) return;
-
-            const allIngredients = Object.values(state.ingredients).sort((a, b) => (a.order || 0) - (b.order || 0));
-            const items = allIngredients.filter(i => i.ownerId === personId);
-
-            let formattedText = `🌮 *Aportes de ${person.name} (${person.avatar}):*\n`;
-            if (items.length === 0) {
-                formattedText += `- (Aún sin ingredientes asignados)`;
-            } else {
-                formattedText += items.map(item => `- ${item.emoji} ${item.name}`).join('\n');
-            }
-
-            const copied = copyTextToClipboard(formattedText);
-            if (copied) {
-                playSound('copy');
-                showToast(`¡Aportes de ${person.name} copiados al portapapeles!`, '📋');
-                if (btnEl) {
-                    const originalHTML = btnEl.innerHTML;
-                    btnEl.innerHTML = `<span>✅</span><span>¡Copiado!</span>`;
-                    btnEl.classList.add('bg-palta', 'text-white');
-                    btnEl.classList.remove('bg-white', 'text-tinta');
-                    setTimeout(() => {
-                        btnEl.innerHTML = originalHTML;
-                        btnEl.classList.remove('bg-palta', 'text-white');
-                        btnEl.classList.add('bg-white', 'text-tinta');
-                    }, 1600);
-                }
-            }
-        }
-
-        // -------------------- PERSISTENCIA LOCAL Y SINCRONIZACIÓN GOOGLE SHEETS (GAS) --------------------
-        function saveLocalSnapshot() {
-            try {
-                localStorage.setItem(STORAGE_KEY_LOCAL_STATE, JSON.stringify({
-                    participants: state.participants,
-                    ingredients: state.ingredients
-                }));
-            } catch (e) {}
-        }
-
-        function loadInitialState() {
-            let loaded = null;
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY_LOCAL_STATE);
-                if (raw) loaded = JSON.parse(raw);
-            } catch (e) {}
-
-            if (loaded && loaded.participants && Object.keys(loaded.participants).length > 0) {
-                state.participants = loaded.participants;
-                state.ingredients = loaded.ingredients || {};
-            } else {
-                state.participants = JSON.parse(JSON.stringify(DEFAULT_PARTICIPANTS));
-                const ingMap = {};
-                INITIAL_INGREDIENTS.forEach((item, idx) => {
-                    ingMap[item.id] = { ...item, ownerId: 'available', order: idx };
-                });
-                state.ingredients = ingMap;
-                saveLocalSnapshot();
-            }
-
-            const savedUserId = localStorage.getItem(STORAGE_KEY_ACTIVE_USER);
-            if (savedUserId && state.participants[savedUserId]) {
-                state.currentUser = state.participants[savedUserId];
-            } else if (!state.currentUser || !state.participants[state.currentUser.id]) {
-                state.currentUser = Object.values(state.participants)[0];
-            }
-            renderHeaderUserSelector();
-        }
-
-        async function postToGas(payloadObj) {
-            if (!state.gasUrl) return;
-            try {
-                // Uso de text/plain evita preflight CORS en Google Apps Script Web Apps
-                const res = await fetch(state.gasUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payloadObj)
-                });
-                const json = await res.json();
-                if (json && json.ok && json.state && !state.isDragging) {
-                    applyRemoteState(json.state);
-                }
-            } catch (err) {
-                console.warn('Error enviando datos a Google Sheets:', err);
-            }
-        }
-
-        async function fetchFromGas(isInitial = false) {
-            if (!state.gasUrl) return;
-            if (state.isDragging) return; // Pausar mientras se arrastra un tag
-
-            try {
-                const urlWithCacheBust = `${state.gasUrl}${state.gasUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
-                const res = await fetch(urlWithCacheBust);
-                const json = await res.json();
-
-                if (json && json.ok) {
-                    state.lastSyncTimestamp = Date.now();
-                    updateSyncIndicators(true);
-
-                    if (!json.state || !json.state.participants || Object.keys(json.state.participants).length === 0) {
-                        // Si el Sheet está vacío por primera vez, subimos el estado base con Marco, Maik y Sami
-                        await postToGas({
-                            action: 'sync_full',
-                            state: {
-                                participants: state.participants,
-                                ingredients: state.ingredients
-                            }
-                        });
-                    } else {
-                        applyRemoteState(json.state);
-                    }
-                }
-            } catch (err) {
-                updateSyncIndicators(false);
-            }
-        }
-
-        function applyRemoteState(remoteState) {
-            if (!remoteState) return;
-            if (remoteState.participants && Object.keys(remoteState.participants).length > 0) {
-                state.participants = remoteState.participants;
-            }
-            if (remoteState.ingredients) {
-                state.ingredients = remoteState.ingredients;
-            }
-            saveLocalSnapshot();
-            renderHeaderUserSelector();
-            renderBoard();
-        }
-
-        function startGasPolling() {
-            if (pollingInterval) clearInterval(pollingInterval);
-            if (tickerInterval) clearInterval(tickerInterval);
-
-            if (!state.gasUrl) {
-                updateSyncIndicators(false);
-                return;
-            }
-
-            fetchFromGas(true);
-            // Polling automático cada 5 segundos
-            pollingInterval = setInterval(() => {
-                fetchFromGas(false);
-            }, 5000);
-
-            tickerInterval = setInterval(() => {
-                if (!state.gasUrl || !state.lastSyncTimestamp) return;
-                const secs = Math.max(0, Math.floor((Date.now() - state.lastSyncTimestamp) / 1000));
-                const badge = document.getElementById('syncTickerBadge');
-                if (badge) {
-                    badge.textContent = state.isDragging
-                        ? '⏸️ Pausa al arrastrar...'
-                        : `🔄 Sincronizado hace ${secs}s (cada 5s)`;
-                }
-            }, 1000);
-        }
-
-        function updateSyncIndicators(connected) {
-            const statusText = document.getElementById('connectionStatusText');
-            const tickerBadge = document.getElementById('syncTickerBadge');
-
-            if (state.gasUrl && connected) {
-                statusText.textContent = 'SINCRONIZADO EN VIVO';
-                tickerBadge.textContent = '🔄 Sincronizado ahora (cada 5s)';
-            } else if (state.gasUrl && !connected) {
-                statusText.textContent = 'CONECTANDO SHEET...';
-                tickerBadge.textContent = '⚠️ Esperando respuesta del Sheet...';
-            } else {
-                statusText.textContent = 'MODO LOCAL';
-                tickerBadge.textContent = '💾 Modo local';
-            }
-        }
-
-        // -------------------- OPERACIONES DE NEGOCIO --------------------
-        async function addOrUpdateParticipant(participant, setAsCurrent = false) {
-            state.participants[participant.id] = participant;
-            if (setAsCurrent) {
-                state.currentUser = participant;
-                localStorage.setItem(STORAGE_KEY_ACTIVE_USER, participant.id);
-            }
-            saveLocalSnapshot();
-            renderHeaderUserSelector();
-            renderBoard();
-            await postToGas({ action: 'upsert_participant', participant });
-        }
-
-        async function assignIngredient(ingId, newOwnerId, clientX = null, clientY = null) {
-            const ing = state.ingredients[ingId];
-            if (!ing || ing.ownerId === newOwnerId) return;
-
-            const prevOwner = ing.ownerId;
-            ing.ownerId = newOwnerId;
-            ing.updatedAt = Date.now();
-            saveLocalSnapshot();
-            renderBoard();
-
-            if (newOwnerId !== 'available') {
-                playSound('assign');
-                const xRatio = clientX ? clientX / window.innerWidth : 0.5;
-                const yRatio = clientY ? clientY / window.innerHeight : 0.5;
-                triggerConfettiBurst(xRatio, yRatio);
-                const ownerName = state.participants[newOwnerId]?.name || 'alguien';
-                showToast(`${ownerName} lleva ${ing.name}`, ing.emoji);
-            } else if (prevOwner !== 'available') {
-                playSound('return');
-                showToast(`${ing.name} volvió a disponibles`, '↩️');
-            }
-
-            await postToGas({ action: 'assign_ingredient', ingId, ownerId: newOwnerId });
-        }
-
-        async function deleteIngredient(ingId) {
-            const ing = state.ingredients[ingId];
-            if (!ing) return;
-
-            const deletedName = ing.name;
-            delete state.ingredients[ingId];
-            saveLocalSnapshot();
-            playSound('delete');
-            renderBoard();
-            showToast(`"${deletedName}" eliminado de la lista`, '🗑️');
-
-            await postToGas({ action: 'delete_ingredient', ingId });
-        }
-
-        async function createNewIngredient(name) {
-            const cleanName = name.trim();
-            if (!cleanName) return;
-
-            const id = 'ing_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
-            const emoji = detectEmoji(cleanName);
-            const newIng = {
-                id,
-                name: cleanName,
-                emoji,
-                ownerId: 'available',
-                order: Object.keys(state.ingredients).length,
-                isNew: true
-            };
-
-            state.ingredients[id] = newIng;
-            saveLocalSnapshot();
-            playSound('add');
-            renderBoard();
-            showToast(`¡Se agregó "${cleanName}" al banco!`, emoji);
-
-            const cleanForCloud = { ...newIng };
-            delete cleanForCloud.isNew;
-            await postToGas({ action: 'add_ingredient', ingredient: cleanForCloud });
-        }
-
-        // -------------------- RENDERIZADO DE UI Y PICKERS --------------------
-        function renderHeaderUserSelector() {
-            const container = document.getElementById('headerUserSelector');
-            if (!container) return;
-
-            const participantList = Object.values(state.participants).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
-
-            container.innerHTML = participantList.map(person => {
-                const isSelected = state.currentUser && state.currentUser.id === person.id;
-                const colorTheme = CARD_COLORS.find(c => c.id === person.color) || CARD_COLORS[1];
-
-                return `
-                    <button 
-                        type="button" 
-                        data-header-user="${person.id}" 
-                        class="header-user-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border-3 font-display font-bold text-xs sm:text-sm transition cursor-pointer ${
-                            isSelected 
-                                ? `${colorTheme.header} ${colorTheme.text} border-tinta shadow-brutal-sm scale-105` 
-                                : 'bg-white hover:bg-amber-50 text-tinta border-tinta/30 hover:border-tinta opacity-80 hover:opacity-100'
-                        }"
-                    >
-                        <span class="text-base leading-none">${person.avatar}</span>
-                        <span>${escapeHtml(person.name)}</span>
-                        ${isSelected ? '<span class="text-[10px] px-1.5 py-0.2 bg-tinta text-mango rounded-full ml-0.5">YO</span>' : ''}
-                    </button>
-                `;
-            }).join('');
-
-            container.querySelectorAll('.header-user-pill').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const person = state.participants[btn.dataset.headerUser];
-                    if (!person) return;
-                    state.currentUser = person;
-                    localStorage.setItem(STORAGE_KEY_ACTIVE_USER, person.id);
-                    playSound('assign');
-                    renderHeaderUserSelector();
-                    renderBoard();
-                    showToast(`Ahora estás asignando como ${person.name}`, person.avatar);
-                });
-            });
-        }
-
-        function renderPickers() {
-            // Pickers del modal Agregar Amig@
-            const fAvatarPicker = document.getElementById('friendAvatarPicker');
-            fAvatarPicker.innerHTML = AVATARS.map(av => `
-                <button type="button" data-fav="${av}" class="fav-opt h-9 rounded-xl border-2 text-lg flex items-center justify-center transition cursor-pointer ${state.friendAvatar === av ? 'bg-mango border-tinta shadow-brutal-sm scale-105' : 'bg-white border-tinta/20 hover:border-tinta'}">
-                    ${av}
-                </button>
-            `).join('');
-
-            fAvatarPicker.querySelectorAll('.fav-opt').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    state.friendAvatar = btn.dataset.fav;
-                    renderPickers();
-                });
-            });
-
-            const fColorPicker = document.getElementById('friendColorPicker');
-            fColorPicker.innerHTML = CARD_COLORS.map(c => `
-                <button type="button" data-fcol="${c.id}" class="fcol-opt flex-1 py-1.5 rounded-xl border-2 font-display font-bold text-xs transition cursor-pointer ${c.header} ${c.text} ${state.friendColor === c.id ? 'border-tinta shadow-brutal-sm scale-105' : 'border-transparent opacity-75'}">
-                    ${c.name}
-                </button>
-            `).join('');
-
-            fColorPicker.querySelectorAll('.fcol-opt').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    state.friendColor = btn.dataset.fcol;
-                    renderPickers();
-                });
-            });
-        }
-
-        function createIngredientTagElement(ing, isInsideColumn = false) {
-            const el = document.createElement('div');
-            el.className = `ingredient-tag group inline-flex items-center gap-2 px-3.5 py-2 bg-white border-3 border-tinta rounded-2xl shadow-brutal-sm cursor-pointer select-none ${ing.isNew ? 'animate-pop-in' : ''}`;
-            el.draggable = true;
-            el.dataset.ingId = ing.id;
-            el.title = isInsideColumn
-                ? 'Haz clic para devolver a disponibles o arrastra a otro amigo'
-                : 'Haz clic para asignártelo o arrastra a una columna';
-
-            if (ing.isNew) {
-                setTimeout(() => { delete ing.isNew; }, 600);
-            }
-
-            el.innerHTML = `
-                <div class="flex items-center gap-2 pointer-events-none">
-                    <span class="text-lg sm:text-xl leading-none">${ing.emoji}</span>
-                    <span class="font-bold text-xs sm:text-sm text-tinta">${escapeHtml(ing.name)}</span>
-                </div>
-                ${isInsideColumn ? `
-                    <span class="text-[10px] font-extrabold text-salsa/80 opacity-0 group-hover:opacity-100 transition pointer-events-none">↩ Quitar</span>
-                ` : `
-                    <div class="flex items-center gap-1 ml-1">
-                        <span class="text-[10px] font-extrabold text-paltaDark opacity-0 group-hover:opacity-100 transition pointer-events-none">+ YO</span>
-                        <button type="button" title="Eliminar ingrediente innecesario" class="delete-ing-btn w-6 h-6 rounded-lg bg-amber-100/80 hover:bg-salsa text-tinta/70 hover:text-white flex items-center justify-center text-xs transition cursor-pointer">
-                            🗑️
-                        </button>
-                    </div>
-                `}
-            `;
-
-            el.addEventListener('dragstart', (e) => {
-                state.isDragging = true;
-                el.classList.add('dragging');
-                e.dataTransfer.setData('text/plain', ing.id);
-                e.dataTransfer.effectAllowed = 'move';
-            });
-
-            el.addEventListener('dragend', () => {
-                state.isDragging = false;
-                el.classList.remove('dragging');
-                document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
-            });
-
-            setupTouchDrag(el, ing.id);
-
-            el.addEventListener('click', (e) => {
-                // Si presionó el basurero en el banco de disponibles, eliminar ingrediente
-                if (e.target.closest('.delete-ing-btn')) {
-                    e.stopPropagation();
-                    el.classList.add('animate-bounce-out');
-                    setTimeout(() => deleteIngredient(ing.id), 180);
-                    return;
-                }
-
-                // Si está dentro de la columna de un amigo: clic directo lo devuelve al banco con animación y sonido
-                if (isInsideColumn) {
-                    el.classList.add('animate-bounce-out');
-                    setTimeout(() => assignIngredient(ing.id, 'available'), 180);
-                    return;
-                }
-
-                // Si está en el banco de disponibles: clic directo lo asigna al usuario activo en el header
-                if (state.currentUser) {
-                    const rect = el.getBoundingClientRect();
-                    assignIngredient(ing.id, state.currentUser.id, rect.left + rect.width / 2, rect.top);
-                }
-            });
-
-            return el;
-        }
-
-        function setupTouchDrag(el, ingId) {
-            let clone = null;
-            let startX = 0, startY = 0;
-            let isDraggingTouch = false;
-
-            el.addEventListener('touchstart', (e) => {
-                if (e.target.closest('.return-btn')) return;
-                const touch = e.touches[0];
-                startX = touch.clientX;
-                startY = touch.clientY;
-                isDraggingTouch = false;
-            }, { passive: true });
-
-            el.addEventListener('touchmove', (e) => {
-                const touch = e.touches[0];
-                const dx = Math.abs(touch.clientX - startX);
-                const dy = Math.abs(touch.clientY - startY);
-
-                if (!isDraggingTouch && (dx > 10 || dy > 10)) {
-                    isDraggingTouch = true;
-                    state.isDragging = true;
-                    clone = el.cloneNode(true);
-                    clone.style.position = 'fixed';
-                    clone.style.pointerEvents = 'none';
-                    clone.style.zIndex = '9999';
-                    clone.style.opacity = '0.92';
-                    clone.style.transform = 'scale(1.08) rotate(4deg)';
-                    clone.style.boxShadow = '10px 10px 0px #1E1B18';
-                    document.body.appendChild(clone);
-                    el.style.opacity = '0.4';
-                }
-
-                if (isDraggingTouch && clone) {
-                    e.preventDefault();
-                    clone.style.left = `${touch.clientX - clone.offsetWidth / 2}px`;
-                    clone.style.top = `${touch.clientY - clone.offsetHeight / 2}px`;
-
-                    document.querySelectorAll('.drop-zone').forEach(zone => {
-                        const rect = zone.getBoundingClientRect();
-                        if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
-                            touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
-                            zone.classList.add('drag-over');
-                        } else {
-                            zone.classList.remove('drag-over');
-                        }
-                    });
-                }
-            }, { passive: false });
-
-            el.addEventListener('touchend', (e) => {
-                if (isDraggingTouch && clone) {
-                    const touch = e.changedTouches[0];
-                    clone.remove();
-                    clone = null;
-                    el.style.opacity = '1';
-                    state.isDragging = false;
-
-                    let targetZone = null;
-                    document.querySelectorAll('.drop-zone').forEach(zone => {
-                        zone.classList.remove('drag-over');
-                        const rect = zone.getBoundingClientRect();
-                        if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
-                            touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
-                            targetZone = zone;
-                        }
-                    });
-
-                    if (targetZone && targetZone.dataset.owner) {
-                        assignIngredient(ingId, targetZone.dataset.owner, touch.clientX, touch.clientY);
-                    }
-                    isDraggingTouch = false;
-                }
-            });
-        }
-
-        function bindDropZoneEvents(zoneEl) {
-            zoneEl.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                e.dataTransfer.dropEffect = 'move';
-                zoneEl.classList.add('drag-over');
-            });
-
-            zoneEl.addEventListener('dragleave', (e) => {
-                if (!zoneEl.contains(e.relatedTarget)) {
-                    zoneEl.classList.remove('drag-over');
-                }
-            });
-
-            zoneEl.addEventListener('drop', (e) => {
-                e.preventDefault();
-                zoneEl.classList.remove('drag-over');
-                const ingId = e.dataTransfer.getData('text/plain');
-                const targetOwner = zoneEl.dataset.owner;
-                if (ingId && targetOwner) {
-                    assignIngredient(ingId, targetOwner, e.clientX, e.clientY);
-                }
-            });
-        }
-
-        function renderBoard() {
-            const allIngredients = Object.values(state.ingredients).sort((a, b) => (a.order || 0) - (b.order || 0));
-            const availableIngs = allIngredients.filter(i => i.ownerId === 'available');
-            const assignedIngs = allIngredients.filter(i => i.ownerId !== 'available');
-
-            // 1. Renderizar Pool de Disponibles
-            const poolContainer = document.getElementById('availableTagsContainer');
-            poolContainer.innerHTML = '';
-            document.getElementById('availableCountBadge').textContent = availableIngs.length;
-
-            if (availableIngs.length === 0) {
-                poolContainer.innerHTML = `
-                    <div class="w-full py-4 text-center font-display font-bold text-paltaDark text-base">
-                        🎉 ¡Todos los ingredientes están repartidos! Agrega más si falta algo.
-                    </div>
-                `;
-            } else {
-                availableIngs.forEach(ing => {
-                    poolContainer.appendChild(createIngredientTagElement(ing, false));
-                });
-            }
-
-            // 2. Actualizar Barra de Progreso
-            const total = allIngredients.length || 1;
-            const pct = Math.min(100, Math.round((assignedIngs.length / total) * 100));
-            document.getElementById('progressBar').style.width = `${pct}%`;
-            document.getElementById('progressText').textContent = `${pct}% (${assignedIngs.length}/${total})`;
-
-            // 3. Renderizar Columnas de Participantes (Marco, Maik, Sami y agregados)
-            const columnsContainer = document.getElementById('kanbanColumnsContainer');
-            columnsContainer.innerHTML = '';
-
-            const participantList = Object.values(state.participants).sort((a, b) => {
-                return (a.joinedAt || 0) - (b.joinedAt || 0);
-            });
-
-            document.getElementById('participantsCountBadge').textContent = participantList.length;
-
-            participantList.forEach(person => {
-                const isMe = state.currentUser && person.id === state.currentUser.id;
-                const colorTheme = CARD_COLORS.find(c => c.id === person.color) || CARD_COLORS[1];
-                const personItems = allIngredients.filter(i => i.ownerId === person.id);
-
-                const col = document.createElement('div');
-                col.dataset.owner = person.id;
-                col.className = `drop-zone flex flex-col rounded-3xl border-4 border-tinta shadow-brutal overflow-hidden min-h-[320px] ${colorTheme.bg} ${isMe ? 'ring-4 ring-mango/70' : ''}`;
-
-                col.innerHTML = `
-                    <!-- Cabecera de la Columna -->
-                    <div class="${colorTheme.header} ${colorTheme.text} px-4 py-3 border-b-4 border-tinta flex items-center justify-between">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-9 h-9 rounded-xl bg-white border-2 border-tinta flex items-center justify-center text-xl shadow-brutal-sm shrink-0">
-                                ${person.avatar}
-                            </span>
-                            <div class="truncate">
-                                <div class="flex items-center gap-1.5">
-                                    <h3 class="font-display font-bold text-lg truncate">${escapeHtml(person.name)}</h3>
-                                    ${isMe ? '<span class="px-1.5 py-0.5 text-[10px] font-extrabold uppercase bg-tinta text-mango rounded-md">Tú</span>' : ''}
-                                </div>
-                                <p class="text-[11px] font-bold opacity-85">
-                                    ${personItems.length === 0 ? 'Sin aportes aún' : `${personItems.length} ${personItems.length === 1 ? 'aporte' : 'aportes'}`}
-                                </p>
-                            </div>
-                        </div>
-                        <span class="w-8 h-8 rounded-full bg-white text-tinta border-2 border-tinta font-display font-bold text-sm flex items-center justify-center shadow-brutal-sm shrink-0">
-                            ${personItems.length}
-                        </span>
-                    </div>
-
-                    <!-- Cuerpo / Lista de Ingredientes Asignados -->
-                    <div class="col-items flex-1 p-3.5 flex flex-col gap-2.5">
-                        ${personItems.length === 0 ? `
-                            <div class="flex-1 flex flex-col items-center justify-center text-center p-4 border-2 border-dashed border-tinta/25 rounded-2xl text-tinta/50">
-                                <span class="text-3xl mb-1">👇</span>
-                                <p class="text-xs font-bold">Arrastra ingredientes aquí${isMe ? ' o tócalos arriba' : ''}</p>
-                            </div>
-                        ` : ''}
-                    </div>
-
-                    <!-- Pie de Columna con Botón Copiar Aportes -->
-                    <div class="px-3.5 pb-3.5 pt-1">
-                        <button 
-                            type="button" 
-                            class="copy-person-btn w-full py-2 px-3 bg-white hover:bg-amber-50 text-tinta font-display font-bold text-xs border-3 border-tinta rounded-xl shadow-brutal-sm btn-brutal flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                            <span>📋</span>
-                            <span>Copiar aportes</span>
-                        </button>
-                    </div>
-                `;
-
-                const itemsWrapper = col.querySelector('.col-items');
-                personItems.forEach(item => {
-                    const tagEl = createIngredientTagElement(item, true);
-                    tagEl.classList.remove('inline-flex');
-                    tagEl.classList.add('flex', 'justify-between', 'w-full');
-                    itemsWrapper.appendChild(tagEl);
-                });
-
-                const copyBtn = col.querySelector('.copy-person-btn');
-                copyBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    copyPersonContributions(person.id, copyBtn);
-                });
-
-                bindDropZoneEvents(col);
-                columnsContainer.appendChild(col);
-            });
-        }
-
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        function openAddFriendModal() {
-            const modal = document.getElementById('addFriendModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            document.getElementById('friendNameInput').focus();
-        }
-
-        function closeAddFriendModal() {
-            const modal = document.getElementById('addFriendModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        // -------------------- INICIALIZACIÓN Y EVENTOS --------------------
-        document.addEventListener('DOMContentLoaded', () => {
-            loadInitialState();
-            renderPickers();
-            renderBoard();
-            bindDropZoneEvents(document.getElementById('availablePoolZone'));
-            startGasPolling();
-
-            // Abrir / Cerrar Modal Agregar Amig@
-            document.getElementById('openAddFriendBtn').addEventListener('click', openAddFriendModal);
-            document.getElementById('quickAddFriendInlineBtn').addEventListener('click', openAddFriendModal);
-            document.getElementById('closeAddFriendModal').addEventListener('click', closeAddFriendModal);
-
-            document.getElementById('addFriendForm').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const input = document.getElementById('friendNameInput');
-                const name = input.value.trim();
-                if (!name) return;
-
-                const existing = Object.values(state.participants).find(
-                    p => p.name.toLowerCase() === name.toLowerCase()
-                );
-                if (existing) {
-                    showToast(`${existing.name} ya está en el tablero`, existing.avatar);
-                    closeAddFriendModal();
-                    return;
-                }
-
-                const newFriend = {
-                    id: 'user_' + Date.now() + '_' + Math.random().toString(36).substring(2, 5),
-                    name,
-                    avatar: state.friendAvatar,
-                    color: state.friendColor,
-                    joinedAt: Date.now()
-                };
-
-                input.value = '';
-                closeAddFriendModal();
-                playSound('add');
-                triggerConfettiBurst(0.65, 0.4);
-                await addOrUpdateParticipant(newFriend, true);
-                showToast(`¡Se sumó ${newFriend.name} al tablero!`, newFriend.avatar);
-            });
-
-            // Agregar nuevo ingrediente
-            document.getElementById('addIngredientForm').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const input = document.getElementById('newIngredientInput');
-                const val = input.value.trim();
-                if (!val) return;
-                input.value = '';
-                await createNewIngredient(val);
-            });
-
-            // Botón Mute/Unmute
-            document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
-                state.soundEnabled = !state.soundEnabled;
-                e.currentTarget.textContent = state.soundEnabled ? '🔊' : '🔇';
-                showToast(state.soundEnabled ? 'Sonidos activados' : 'Sonidos silenciados', state.soundEnabled ? '🔊' : '🔇');
-            });
-
-            // Liberar todos los ingredientes
-            document.getElementById('resetDemoBtn').addEventListener('click', async () => {
-                for (const ing of Object.values(state.ingredients)) {
-                    ing.ownerId = 'available';
-                }
-                saveLocalSnapshot();
-                renderBoard();
-                playSound('return');
-                showToast('Todos los ingredientes volvieron al banco', '🔄');
-                await postToGas({ action: 'reset_all', ingredients: state.ingredients });
-            });
+      });
+
+      if (tab === 'sheets') renderSheetViewer();
+      if (tab === 'gastos') renderGastosView();
+    }
+
+    function openLoginModal() {
+      document.getElementById('login-pin-input').value = '';
+      document.getElementById('login-error-msg').classList.add('hidden');
+      document.getElementById('login-modal').classList.remove('hidden');
+      document.getElementById('login-modal').classList.add('flex');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.add('hidden');
+      document.getElementById('login-modal').classList.remove('flex');
+    }
+
+    function handlePinLogin(e) {
+      e.preventDefault();
+      const unitId = document.getElementById('login-unit-select').value;
+      const pin = document.getElementById('login-pin-input').value.trim();
+      const targetUser = db.Usuarios.find(u => u.id_unidad === unitId);
+
+      if (targetUser && targetUser.pin === pin) {
+        closeLoginModal();
+        simulateGasRequest('Validando PIN SHA-256 en GAS...', 'Usuarios', () => {
+          switchUser(unitId);
         });
-    </script>
+      } else {
+        document.getElementById('login-error-msg').classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 6. MÓDULO 1: NOTICIAS + BIBLIOTECA DE IMÁGENES GOOGLE DRIVE
+    // =========================================================================
+    function initDriveLibrary() {
+      const grid = document.getElementById('drive-library-grid');
+      grid.innerHTML = DRIVE_IMAGE_LIBRARY.map((item, idx) => `
+        <button type="button" onclick="selectDrivePreset(${idx})"
+          class="drive-preset-btn group relative rounded-lg overflow-hidden border-2 ${idx === 0 ? 'border-sage-600 ring-2 ring-sage-200' : 'border-transparent'} bg-white shadow-2xs transition text-left"
+          data-idx="${idx}">
+          <img src="${item.url}" alt="${item.label}" class="w-full h-12 object-cover" />
+          <span class="block text-[10px] font-semibold text-slate-700 px-1.5 py-1 truncate bg-white">${item.label}</span>
+        </button>
+      `).join('');
+      updateNewsImagePreview();
+    }
+
+    function selectDrivePreset(idx) {
+      const item = DRIVE_IMAGE_LIBRARY[idx];
+      selectedNewsImage = { url: item.url, label: item.label, drivePath: item.drivePath };
+      document.getElementById('news-custom-url').value = '';
+      document.querySelectorAll('.drive-preset-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.add('border-sage-600', 'ring-2', 'ring-sage-200');
+          btn.classList.remove('border-transparent');
+        } else {
+          btn.classList.remove('border-sage-600', 'ring-2', 'ring-sage-200');
+          btn.classList.add('border-transparent');
+        }
+      });
+      updateNewsImagePreview();
+    }
+
+    function handleLocalImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        selectedNewsImage = {
+          url: e.target.result,
+          label: file.name,
+          drivePath: `drive://vscg_sector1/uploads/${file.name.replace(/\s+/g, '_')}`
+        };
+        document.querySelectorAll('.drive-preset-btn').forEach(b => b.classList.remove('border-sage-600', 'ring-2', 'ring-sage-200'));
+        updateNewsImagePreview();
+        showToast('Imagen codificada a Base64', 'Lista para subir a carpeta Google Drive');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleCustomImageUrl(url) {
+      if (!url.trim()) return;
+      selectedNewsImage = {
+        url: url.trim(),
+        label: 'Imagen URL Externa',
+        drivePath: url.trim()
+      };
+      document.querySelectorAll('.drive-preset-btn').forEach(b => b.classList.remove('border-sage-600', 'ring-2', 'ring-sage-200'));
+      updateNewsImagePreview();
+    }
+
+    function updateNewsImagePreview() {
+      document.getElementById('selected-news-preview').src = selectedNewsImage.url;
+      document.getElementById('selected-news-label').textContent = selectedNewsImage.label;
+      document.getElementById('selected-news-drive-id').textContent = selectedNewsImage.drivePath;
+    }
+
+    function toggleNewsComposer() {
+      const isChecked = document.getElementById('toggle-admin-news').checked;
+      const card = document.getElementById('news-composer-card');
+      if (isChecked) {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    }
+
+    function setNewsFilter(cat) {
+      newsFilter = cat;
+      document.querySelectorAll('.news-filter-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'news-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sage-600 text-white';
+        } else {
+          btn.className = 'news-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-sand-200 text-slate-600 hover:bg-sand-100';
+        }
+      });
+      renderNews();
+    }
+
+    function handlePublishNews(e) {
+      e.preventDefault();
+      const title = document.getElementById('news-title').value.trim();
+      const category = document.getElementById('news-category').value;
+      const content = document.getElementById('news-content').value.trim();
+      const pinned = document.getElementById('news-pinned').checked;
+      const user = getCurrentUser();
+
+      if (!title || !content) return;
+
+      const today = new Date();
+      const dateStr = today.toLocaleDateString('es-CL');
+      const newId = 'NOT-' + String(db.Noticias.length + 1).padStart(3, '0');
+
+      const newPost = {
+        id_noticia: newId,
+        fecha: dateStr,
+        titulo: title,
+        categoria: category,
+        cuerpo: content,
+        autor: user.rol === 'admin' ? `${user.nombre} (Administración)` : `${user.nombre} (Modo Edición)`,
+        destacada: pinned,
+        imagen_url: selectedNewsImage.url,
+        drive_path: selectedNewsImage.drivePath
+      };
+
+      simulateGasRequest('Guardando en pestaña Noticias del Sheet...', 'Noticias', () => {
+        if (pinned) {
+          db.Noticias.forEach(n => n.destacada = false);
+        }
+        db.Noticias.unshift(newPost);
+        document.getElementById('form-new-news').reset();
+        selectDrivePreset(0);
+        renderNews();
+        renderSheetViewer();
+      });
+    }
+
+    function getCategoryBadgeStyle(cat) {
+      const map = {
+        'Mantenimiento': 'bg-slatepastel-100 text-slatepastel-700 border-slatepastel-200',
+        'Asamblea': 'bg-amber-50 text-amber-800 border-amber-200',
+        'Seguridad': 'bg-rose-50 text-rose-700 border-rose-200',
+        'Mejoras SERVIU': 'bg-sage-100 text-sage-700 border-sage-200',
+        'Comunidad': 'bg-purple-50 text-purple-700 border-purple-200'
+      };
+      return map[cat] || 'bg-sand-100 text-slate-700 border-sand-200';
+    }
+
+    function renderNews() {
+      const query = (document.getElementById('news-search')?.value || '').toLowerCase();
+      const grid = document.getElementById('news-list-grid');
+
+      const filtered = db.Noticias.filter(n => {
+        const matchCat = newsFilter === 'Todas' || n.categoria === newsFilter;
+        const matchText = n.titulo.toLowerCase().includes(query) || n.cuerpo.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-sand-200 p-10 text-center text-slate-500 text-sm">
+            No se encontraron comunicados con los filtros seleccionados.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(n => `
+        <article class="bg-white rounded-2xl border ${n.destacada ? 'border-sage-300 ring-1 ring-sage-200' : 'border-sand-200'} overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
+          <div class="relative h-44 bg-sand-100 overflow-hidden">
+            <img src="${n.imagen_url}" alt="${n.titulo}" onerror="this.src='${DRIVE_IMAGE_LIBRARY[0].url}'" class="w-full h-full object-cover" />
+            <div class="absolute top-3 left-3 flex items-center gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border backdrop-blur-xs ${getCategoryBadgeStyle(n.categoria)}">
+                ${n.categoria}
+              </span>
+              ${n.destacada ? '<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sage-700 text-white shadow-xs">★ Destacado</span>' : ''}
+            </div>
+            <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-900/65 text-white font-mono text-[10px]">
+              ${n.id_noticia}
+            </span>
+          </div>
+
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                <span>📅 ${n.fecha}</span>
+                <span class="font-mono text-[10px] truncate max-w-[180px]" title="${n.drive_path}">${n.drive_path}</span>
+              </div>
+              <h3 class="text-base font-bold text-slate-800 leading-snug mb-2">${n.titulo}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${n.cuerpo}</p>
+            </div>
+
+            <div class="pt-3 border-t border-sand-100 flex items-center justify-between text-xs text-slate-500">
+              <span>Publicado por: <strong class="text-slate-700">${n.autor}</strong></span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7. MÓDULO 2: FORO COMUNITARIO (HILOS Y RESPUESTAS ANIDADAS)
+    // =========================================================================
+    function toggleNewThreadForm() {
+      const card = document.getElementById('new-thread-card');
+      card.classList.toggle('hidden');
+    }
+
+    function setThreadFilter(cat) {
+      threadFilter = cat;
+      document.querySelectorAll('.thread-filter-btn').forEach(btn => {
+        if (btn.dataset.tcat === cat) {
+          btn.className = 'thread-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slatepastel-600 text-white';
+        } else {
+          btn.className = 'thread-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-sand-200 text-slate-600 hover:bg-sand-100';
+        }
+      });
+      renderThreads();
+    }
+
+    function handleCreateThread(e) {
+      e.preventDefault();
+      const title = document.getElementById('thread-title').value.trim();
+      const category = document.getElementById('thread-category').value;
+      const body = document.getElementById('thread-body').value.trim();
+      const user = getCurrentUser();
+
+      if (!title || !body) return;
+
+      const newThread = {
+        id_hilo: 'HIL-' + (101 + db.Foro_Hilos.length),
+        fecha: new Date().toLocaleDateString('es-CL'),
+        categoria: category,
+        titulo: title,
+        cuerpo: body,
+        autor_id: user.id_unidad,
+        autor_nombre: `${user.nombre} (${user.depto})`,
+        estado: 'Abierto'
+      };
+
+      simulateGasRequest('Creando hilo en pestaña Foro_Hilos...', 'Foro_Hilos', () => {
+        db.Foro_Hilos.unshift(newThread);
+        e.target.reset();
+        toggleNewThreadForm();
+        renderThreads();
+        renderSheetViewer();
+      });
+    }
+
+    function handleAddReply(e, threadId) {
+      e.preventDefault();
+      const input = document.getElementById(`reply-input-${threadId}`);
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      const user = getCurrentUser();
+      const now = new Date();
+      const stamp = `${now.toLocaleDateString('es-CL')} ${now.toTimeString().slice(0, 5)}`;
+
+      const newReply = {
+        id_resp: 'RES-' + String(db.Foro_Respuestas.length + 1).padStart(2, '0'),
+        id_hilo: threadId,
+        fecha: stamp,
+        autor_id: user.id_unidad,
+        autor_nombre: user.rol === 'admin' ? `${user.nombre} (Administradora)` : `${user.nombre} (${user.depto})`,
+        es_admin: user.rol === 'admin',
+        mensaje: msg
+      };
+
+      simulateGasRequest('Insertando respuesta en Foro_Respuestas...', 'Foro_Respuestas', () => {
+        db.Foro_Respuestas.push(newReply);
+        if (user.rol === 'admin') {
+          const thread = db.Foro_Hilos.find(h => h.id_hilo === threadId);
+          if (thread) thread.estado = 'Respondido por Adm.';
+        }
+        renderThreads();
+        renderSheetViewer();
+      });
+    }
+
+    function handleChangeThreadStatus(threadId, newStatus) {
+      simulateGasRequest(`Actualizando estado a "${newStatus}"...`, 'Foro_Hilos', () => {
+        const thread = db.Foro_Hilos.find(h => h.id_hilo === threadId);
+        if (thread) thread.estado = newStatus;
+        renderThreads();
+        renderSheetViewer();
+      });
+    }
+
+    function getThreadStatusBadge(status) {
+      if (status === 'Respondido por Adm.') {
+        return 'bg-sage-100 text-sage-700 border-sage-200';
+      }
+      if (status === 'En evaluación') {
+        return 'bg-amber-50 text-amber-800 border-amber-200';
+      }
+      return 'bg-slatepastel-100 text-slatepastel-700 border-slatepastel-200';
+    }
+
+    function renderThreads() {
+      const container = document.getElementById('threads-container');
+      const user = getCurrentUser();
+      document.getElementById('badge-foro-count').textContent = db.Foro_Hilos.length;
+
+      const filtered = db.Foro_Hilos.filter(h => threadFilter === 'Todos' || h.categoria === threadFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-sand-200 text-center text-sm text-slate-500">No hay hilos en esta categoría todavía.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(h => {
+        const replies = db.Foro_Respuestas.filter(r => r.id_hilo === h.id_hilo);
+
+        return `
+          <div class="bg-white rounded-2xl border border-sand-200 p-5 sm:p-6 shadow-xs space-y-4">
+            <!-- Cabecera del hilo -->
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-sand-100 text-slate-700 border border-sand-200">${h.categoria}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getThreadStatusBadge(h.estado)}">${h.estado}</span>
+                  <span class="text-[11px] font-mono text-slate-400">${h.id_hilo}</span>
+                </div>
+                <h3 class="text-base font-bold text-slate-800 pt-1">${h.titulo}</h3>
+              </div>
+
+              <!-- Control de estado exclusivo para Administradora -->
+              ${user.rol === 'admin' ? `
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-[11px] text-slate-400">Estado:</span>
+                  <select onchange="handleChangeThreadStatus('${h.id_hilo}', this.value)" class="text-xs font-semibold bg-slatepastel-50 border border-slatepastel-200 rounded-lg px-2 py-1 text-slatepastel-700 focus:outline-none">
+                    <option value="Abierto" ${h.estado === 'Abierto' ? 'selected' : ''}>Abierto</option>
+                    <option value="En evaluación" ${h.estado === 'En evaluación' ? 'selected' : ''}>En evaluación</option>
+                    <option value="Respondido por Adm." ${h.estado === 'Respondido por Adm.' ? 'selected' : ''}>Respondido por Adm.</option>
+                  </select>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Cuerpo del hilo -->
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-sand-50/70 p-3.5 rounded-xl border border-sand-100">
+              ${h.cuerpo}
+            </p>
+
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span>Iniciado por <strong class="text-slate-700">${h.autor_nombre}</strong> · ${h.fecha}</span>
+              <span class="font-semibold text-slatepastel-600">💬 ${replies.length} ${replies.length === 1 ? 'respuesta' : 'respuestas'}</span>
+            </div>
+
+            <!-- Hilo de Respuestas Anidadas -->
+            <div class="pl-3 sm:pl-5 border-l-2 border-sage-200 space-y-3 pt-1">
+              ${replies.map(r => `
+                <div class="p-3 rounded-xl text-xs sm:text-sm ${r.es_admin ? 'bg-sage-50/90 border border-sage-200' : 'bg-slatepastel-50/60 border border-slatepastel-100'}">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold text-slate-800 text-xs">${r.autor_nombre}</span>
+                      ${r.es_admin ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sage-600 text-white">Respuesta Oficial Adm.</span>' : ''}
+                    </div>
+                    <span class="text-[11px] text-slate-400">${r.fecha}</span>
+                  </div>
+                  <p class="text-slate-700 text-xs leading-relaxed">${r.mensaje}</p>
+                </div>
+              `).join('')}
+
+              <!-- Formulario de respuesta rápida -->
+              <form onsubmit="handleAddReply(event, '${h.id_hilo}')" class="flex items-center gap-2 pt-1">
+                <input type="text" id="reply-input-${h.id_hilo}" required placeholder="Escribe una respuesta en este hilo como ${user.nombre}..." class="flex-1 px-3.5 py-2 rounded-xl border border-sand-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-sage-300" />
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold shrink-0 transition">
+                  Responder
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. MÓDULO 3: ESTADO DE CUENTA Y GASTOS COMUNES (RESIDENTE vs ADMIN)
+    // =========================================================================
+    function getPaymentBadge(estado) {
+      if (estado === 'Pagado') return 'bg-sage-100 text-sage-700 border-sage-200';
+      if (estado === 'En Revisión') return 'bg-amber-50 text-amber-800 border-amber-200';
+      return 'bg-rose-50 text-rose-700 border-rose-200';
+    }
+
+    function openPaymentModal(cobroId) {
+      const cobro = db.Gastos_Comunes.find(c => c.id_cobro === cobroId);
+      if (!cobro) return;
+      document.getElementById('payment-cobro-id').value = cobro.id_cobro;
+      document.getElementById('payment-modal-subtitle').textContent = `${cobro.unidad_label} · ${cobro.periodo}`;
+      document.getElementById('payment-modal-amount').textContent = formatCLP(cobro.total);
+      document.getElementById('payment-ref-input').value = 'TRF-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('payment-modal').classList.remove('hidden');
+      document.getElementById('payment-modal').classList.add('flex');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('payment-modal').classList.add('hidden');
+      document.getElementById('payment-modal').classList.remove('flex');
+    }
+
+    function handleConfirmPaymentReport(e) {
+      e.preventDefault();
+      const cobroId = document.getElementById('payment-cobro-id').value;
+      const ref = document.getElementById('payment-ref-input').value.trim();
+
+      closePaymentModal();
+      simulateGasRequest('Informando pago en Gastos_Comunes...', 'Gastos_Comunes', () => {
+        const cobro = db.Gastos_Comunes.find(c => c.id_cobro === cobroId);
+        if (cobro) {
+          cobro.estado = 'En Revisión';
+          cobro.comprobante = ref;
+        }
+        renderGastosView();
+        renderSheetViewer();
+      });
+    }
+
+    function handleApprovePayment(cobroId) {
+      simulateGasRequest('Conciliando pago en Gastos_Comunes...', 'Gastos_Comunes', () => {
+        const cobro = db.Gastos_Comunes.find(c => c.id_cobro === cobroId);
+        if (cobro) {
+          cobro.estado = 'Pagado';
+        }
+        renderGastosView();
+        renderSheetViewer();
+      });
+    }
+
+    function renderGastosView() {
+      const container = document.getElementById('gastos-dynamic-content');
+      const user = getCurrentUser();
+
+      if (user.rol === 'admin') {
+        // VISTA ADMINISTRADORA
+        const dicCobros = db.Gastos_Comunes.filter(c => c.periodo === 'Diciembre 2026');
+        const totalEmitido = dicCobros.reduce((acc, c) => acc + c.total, 0);
+        const totalPagado = dicCobros.filter(c => c.estado === 'Pagado').reduce((acc, c) => acc + c.total, 0);
+        const enRevisionCount = dicCobros.filter(c => c.estado === 'En Revisión').length;
+
+        container.innerHTML = `
+          <div class="space-y-6">
+            <div class="bg-white p-5 rounded-2xl border border-sand-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-800">Panel Financiero y Conciliación (Administración)</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Control de recaudación Diciembre 2026 y transparencia de egresos de Copropiedad Sector 1 VSCG.</p>
+              </div>
+              <span class="px-3 py-1.5 rounded-xl bg-slatepastel-100 text-slatepastel-700 text-xs font-semibold">Vista Global Todas las Unidades</span>
+            </div>
+
+            <!-- KPIs Financieros -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-white p-5 rounded-2xl border border-sand-200 shadow-2xs">
+                <p class="text-xs text-slate-500 font-medium">Total Emitido (Dic 2026)</p>
+                <p class="text-2xl font-bold text-slate-800 mt-1">${formatCLP(totalEmitido)}</p>
+                <p class="text-[11px] text-slate-400 mt-1">Muestra de 4 unidades activas</p>
+              </div>
+              <div class="bg-white p-5 rounded-2xl border border-sage-200 shadow-2xs">
+                <p class="text-xs text-sage-700 font-medium">Recaudado Conciliado</p>
+                <p class="text-2xl font-bold text-sage-700 mt-1">${formatCLP(totalPagado)}</p>
+                <p class="text-[11px] text-sage-600 mt-1">Verificado en cuenta corriente</p>
+              </div>
+              <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-2xs">
+                <p class="text-xs text-amber-800 font-medium">Comprobantes por Aprobar</p>
+                <p class="text-2xl font-bold text-amber-700 mt-1">${enRevisionCount}</p>
+                <p class="text-[11px] text-amber-600 mt-1">Informados por residentes vía portal</p>
+              </div>
+            </div>
+
+            <!-- Tabla de Cobros por Unidad -->
+            <div class="bg-white rounded-2xl border border-sand-200 shadow-xs overflow-hidden">
+              <div class="px-5 py-4 border-b border-sand-100 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">Estado de Pago por Unidad (Diciembre 2026)</h3>
+                <span class="text-xs text-slate-400">Sincronizado con pestaña Gastos_Comunes</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-sand-50 text-slate-600 border-b border-sand-200">
+                    <tr>
+                      <th class="py-3 px-4 font-semibold">Unidad / Residente</th>
+                      <th class="py-3 px-4 font-semibold">Gasto Base</th>
+                      <th class="py-3 px-4 font-semibold">Fondo Res.</th>
+                      <th class="py-3 px-4 font-semibold">Agua Cal.</th>
+                      <th class="py-3 px-4 font-semibold">Total</th>
+                      <th class="py-3 px-4 font-semibold">Comprobante</th>
+                      <th class="py-3 px-4 font-semibold">Estado</th>
+                      <th class="py-3 px-4 font-semibold text-right">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-sand-100">
+                    ${dicCobros.map(c => `
+                      <tr class="hover:bg-sand-50/60">
+                        <td class="py-3 px-4 font-semibold text-slate-800">${c.unidad_label}</td>
+                        <td class="py-3 px-4">${formatCLP(c.gasto_base)}</td>
+                        <td class="py-3 px-4">${formatCLP(c.fondo_reserva)}</td>
+                        <td class="py-3 px-4">${formatCLP(c.agua_caliente)}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${formatCLP(c.total)}</td>
+                        <td class="py-3 px-4 font-mono text-[11px] text-slate-500">${c.comprobante}</td>
+                        <td class="py-3 px-4">
+                          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getPaymentBadge(c.estado)}">${c.estado}</span>
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                          ${c.estado === 'En Revisión' ? `
+                            <button onclick="handleApprovePayment('${c.id_cobro}')" class="px-3 py-1.5 rounded-lg bg-sage-600 hover:bg-sage-700 text-white font-semibold text-[11px] transition">
+                              ✓ Aprobar Pago
+                            </button>
+                          ` : c.estado === 'Pendiente' ? `
+                            <button onclick="handleApprovePayment('${c.id_cobro}')" class="px-3 py-1.5 rounded-lg bg-slatepastel-100 hover:bg-slatepastel-200 text-slatepastel-700 font-semibold text-[11px] transition">
+                              Marcar Pagado
+                            </button>
+                          ` : '<span class="text-slate-400">Conciliado</span>'}
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Transparencia de Egresos -->
+            ${renderEgresosCard()}
+          </div>
+        `;
+      } else {
+        // VISTA RESIDENTE (FILTRADA SOLO POR SU TOKEN / UNIDAD)
+        const misCobros = db.Gastos_Comunes.filter(c => c.id_unidad === user.id_unidad);
+        const actual = misCobros[0];
+
+        container.innerHTML = `
+          <div class="space-y-6">
+            <div class="bg-white p-5 rounded-2xl border border-sand-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-800">Mi Estado de Cuenta · ${user.depto} (${user.torre})</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Consulta privada filtrada por token de seguridad para <strong>${user.nombre}</strong> (Prorrateo: ${user.prorrateo}).</p>
+              </div>
+              <span class="px-3 py-1.5 rounded-xl bg-sage-50 border border-sage-200 text-sage-700 text-xs font-mono">Token: ${user.token}</span>
+            </div>
+
+            ${actual ? `
+              <!-- Tarjeta Mes Actual -->
+              <div class="bg-white rounded-2xl border border-sage-200 p-6 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-sage-700 bg-sage-100 px-2.5 py-1 rounded-lg">Boleta Vigente · ${actual.periodo}</span>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${getPaymentBadge(actual.estado)}">${actual.estado}</span>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-3 pt-1">
+                    <div class="bg-sand-50 p-3 rounded-xl border border-sand-200">
+                      <p class="text-[11px] text-slate-500">Gasto Base</p>
+                      <p class="text-sm sm:text-base font-bold text-slate-800 mt-0.5">${formatCLP(actual.gasto_base)}</p>
+                    </div>
+                    <div class="bg-sand-50 p-3 rounded-xl border border-sand-200">
+                      <p class="text-[11px] text-slate-500">Fondo Reserva (10%)</p>
+                      <p class="text-sm sm:text-base font-bold text-slate-800 mt-0.5">${formatCLP(actual.fondo_reserva)}</p>
+                    </div>
+                    <div class="bg-sand-50 p-3 rounded-xl border border-sand-200">
+                      <p class="text-[11px] text-slate-500">Agua Caliente</p>
+                      <p class="text-sm sm:text-base font-bold text-slate-800 mt-0.5">${formatCLP(actual.agua_caliente)}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-sage-50/80 border border-sage-200 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                  <div class="flex items-baseline justify-between">
+                    <span class="text-xs font-semibold text-slate-600">Total a Pagar:</span>
+                    <span class="text-2xl sm:text-3xl font-bold text-slate-800">${formatCLP(actual.total)}</span>
+                  </div>
+
+                  ${actual.estado === 'Pendiente' ? `
+                    <button onclick="openPaymentModal('${actual.id_cobro}')" class="w-full py-3 px-4 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                      📤 Informar Pago / Subir Comprobante
+                    </button>
+                  ` : actual.estado === 'En Revisión' ? `
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
+                      <strong>Comprobante informado (${actual.comprobante}).</strong> La administración validará tu transferencia en breve.
+                    </div>
+                  ` : `
+                    <div class="bg-sage-100 border border-sage-200 rounded-xl p-3 text-xs text-sage-800">
+                      ✓ <strong>Mes pagado y conciliado</strong> (Ref: ${actual.comprobante}). ¡Gracias por estar al día!
+                    </div>
+                  `}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Historial del Residente -->
+            <div class="bg-white rounded-2xl border border-sand-200 shadow-xs overflow-hidden">
+              <div class="px-5 py-4 border-b border-sand-100">
+                <h3 class="text-sm font-bold text-slate-800">Historial de Gastos Comunes de mi Unidad</h3>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-sand-50 text-slate-600 border-b border-sand-200">
+                    <tr>
+                      <th class="py-3 px-4 font-semibold">Período</th>
+                      <th class="py-3 px-4 font-semibold">Gasto Base</th>
+                      <th class="py-3 px-4 font-semibold">Fondo Reserva</th>
+                      <th class="py-3 px-4 font-semibold">Agua Caliente</th>
+                      <th class="py-3 px-4 font-semibold">Total</th>
+                      <th class="py-3 px-4 font-semibold">Comprobante</th>
+                      <th class="py-3 px-4 font-semibold">Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-sand-100">
+                    ${misCobros.map(c => `
+                      <tr>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${c.periodo}</td>
+                        <td class="py-3 px-4">${formatCLP(c.gasto_base)}</td>
+                        <td class="py-3 px-4">${formatCLP(c.fondo_reserva)}</td>
+                        <td class="py-3 px-4">${formatCLP(c.agua_caliente)}</td>
+                        <td class="py-3 px-4 font-bold text-slate-800">${formatCLP(c.total)}</td>
+                        <td class="py-3 px-4 font-mono text-[11px] text-slate-500">${c.comprobante}</td>
+                        <td class="py-3 px-4">
+                          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getPaymentBadge(c.estado)}">${c.estado}</span>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Transparencia de Egresos también visible para Residentes -->
+            ${renderEgresosCard()}
+          </div>
+        `;
+      }
+    }
+
+    function renderEgresosCard() {
+      const totalEgresos = db.Egresos_Comunidad.reduce((acc, e) => acc + e.monto, 0);
+      return `
+        <div class="bg-white rounded-2xl border border-sand-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-sand-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">Transparencia: Rendición de Egresos del Mes</h3>
+              <p class="text-xs text-slate-500">Gastos operativos respaldados en Google Drive accesibles para toda la comunidad</p>
+            </div>
+            <span class="text-xs font-bold text-slatepastel-700 bg-slatepastel-50 border border-slatepastel-200 px-3 py-1 rounded-lg">
+              Total Egresos: ${formatCLP(totalEgresos)}
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-sand-50 text-slate-600 border-b border-sand-200">
+                <tr>
+                  <th class="py-3 px-4 font-semibold">Concepto del Gasto</th>
+                  <th class="py-3 px-4 font-semibold">Proveedor</th>
+                  <th class="py-3 px-4 font-semibold">Monto</th>
+                  <th class="py-3 px-4 font-semibold">Respaldo Drive</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-sand-100">
+                ${db.Egresos_Comunidad.map(e => `
+                  <tr>
+                    <td class="py-3 px-4 font-medium text-slate-800">${e.concepto}</td>
+                    <td class="py-3 px-4 text-slate-600">${e.proveedor}</td>
+                    <td class="py-3 px-4 font-bold text-slate-800">${formatCLP(e.monto)}</td>
+                    <td class="py-3 px-4 font-mono text-[11px] text-sage-700">${e.respaldo}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. MÓDULO 4: VISOR BASE DE DATOS (GOOGLE SHEETS LIVE)
+    // =========================================================================
+    function setActiveSheetTab(sheetName) {
+      activeSheetTab = sheetName;
+      document.querySelectorAll('.sheet-subtab').forEach(btn => {
+        if (btn.dataset.sheet === sheetName) {
+          btn.className = 'sheet-subtab px-3 py-1.5 rounded-t-lg text-xs font-semibold bg-white text-emerald-700 border border-slate-300 shadow-2xs';
+        } else {
+          btn.className = 'sheet-subtab px-3 py-1.5 rounded-t-lg text-xs font-medium text-slate-600 hover:bg-white/60';
+        }
+      });
+      renderSheetViewer();
+    }
+
+    function renderSheetViewer() {
+      const rows = db[activeSheetTab] || [];
+      const head = document.getElementById('sheet-table-head');
+      const body = document.getElementById('sheet-table-body');
+      document.getElementById('sheet-row-counter').textContent = `${rows.length} filas en "${activeSheetTab}"`;
+      document.getElementById('sheet-formula-bar').textContent = `=QUERY(${activeSheetTab}!A1:Z${rows.length + 1}; "SELECT * WHERE A IS NOT NULL")`;
+
+      if (rows.length === 0) {
+        head.innerHTML = '';
+        body.innerHTML = '<tr><td class="p-4 text-slate-400">Hoja vacía</td></tr>';
+        return;
+      }
+
+      // Omitimos imagen_url base64 larga en la tabla para mantener la vista limpia como en Sheets (mostrando drive_path)
+      const keys = Object.keys(rows[0]).filter(k => k !== 'imagen_url');
+
+      head.innerHTML = `
+        <tr>
+          <th class="py-2 px-3 bg-slate-200/70 text-slate-500 text-center w-10">#</th>
+          ${keys.map((k, idx) => `
+            <th class="py-2 px-3 font-semibold text-slate-700 whitespace-nowrap">
+              <span class="text-[10px] text-slate-400 mr-1">${String.fromCharCode(65 + idx)}:</span>${k}
+            </th>
+          `).join('')}
+        </tr>
+      `;
+
+      body.innerHTML = rows.map((row, rIdx) => `
+        <tr class="hover:bg-emerald-50/40">
+          <td class="py-2 px-3 bg-slate-50 text-slate-400 text-center font-semibold">${rIdx + 2}</td>
+          ${keys.map(k => {
+            let val = row[k];
+            if (k === 'pin') val = '•••• (SHA-256)';
+            return `<td class="py-2 px-3 max-w-[260px] truncate" title="${String(val).replace(/"/g, '&quot;')}">${val}</td>`;
+          }).join('')}
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 10. RESET Y ARRANQUE INICIAL
+    // =========================================================================
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      db = JSON.parse(JSON.stringify(DEFAULT_DB));
+      saveDB();
+      renderAll();
+      showToast('Datos restaurados', 'Base de datos de demostración reiniciada a valores originales');
+    }
+
+    function renderAll() {
+      renderNews();
+      renderThreads();
+      renderGastosView();
+      renderSheetViewer();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initDriveLibrary();
+      switchUser('U-102');
+    });
+  </script>
 </body>
 </html>
